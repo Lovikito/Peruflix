@@ -1,4 +1,5 @@
 import { IconPlanet } from '@tabler/icons-react'
+import styles from './Footer.module.css'
 
 export function Footer() {
     const enlaces = [
@@ -10,19 +11,19 @@ export function Footer() {
     ]
 
     return (
-        <footer>
-            <header>
+        <footer className={styles.footer}>
+            <header className={styles.contenido}>
                 <div>
-                    <a href="#inicio" aria-label="Orbit, ir al inicio">
+                    <a className={styles.marca} href="#inicio" aria-label="Orbit, ir al inicio">
                         <IconPlanet stroke={1} aria-hidden="true" />
                         <span>orbit.</span>
                     </a>
-                    <p>
+                    <p className={styles.descripcion}>
                         Historias que te llevan más lejos. Una plataforma ficticia creada como prototipo educativo en React, CSS y JavaScript.
                     </p>
                 </div>
 
-                <nav aria-label="Navegación del pie de página">
+                <nav className={styles.enlaces} aria-label="Navegación del pie de página">
                     {enlaces.map(({ href, texto }) => (
                         href === '#inicio' ? (
                             <span key={href} role="link" aria-disabled="true">{texto}</span>
@@ -32,7 +33,7 @@ export function Footer() {
                     ))}
                 </nav>
             </header>
-            <p>
+            <p className={styles.pie}>
                 © 2026 ORBIT · Prototipo de interfaz · Sin streaming, cuentas ni pagos reales
             </p>
         </footer>
