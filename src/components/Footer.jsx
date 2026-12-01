@@ -1,14 +1,8 @@
 import { IconPlanet } from '@tabler/icons-react'
 import styles from './Footer.module.css'
+import { enlaces } from '../data/enlacesNavegacion.js'
 
 export function Footer() {
-    const enlaces = [
-    {texto: 'Inicio', href: '#inicio'},
-    {texto: 'Series', href: '#series'},
-    {texto: 'Películas', href: '#peliculas'},
-    {texto: 'Tienda', href: '#tienda'},
-    {texto: 'Soporte', href: '#soporte'},
-    ]
 
     return (
         <footer className={styles.footer}>
