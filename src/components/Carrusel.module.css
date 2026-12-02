@@ -1,0 +1,23 @@
+.carrusel {
+    position: relative;
+    min-height: 460px;
+    overflow: hidden;
+}
+
+.imagen {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+}
+
+.imagen[data-activo='true'] {
+    opacity: 1;
+}
+
+.contenido {
+    position: relative;
+    z-index: 1;
+}

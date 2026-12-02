@@ -15,17 +15,18 @@ export function Carrusel() {
 
     return (
         <>
-        <section>
+        <section className={styles.carrusel}>
             {(destacadas).map((pelicula, posicion) => (
                 <img
                     key={pelicula.id}
+                    className={styles.imagen}
                     src={pelicula.poster}
                     data-activo={posicion === indice}
                     alt=""
                 />
             ))}
 
-            <div>
+            <div className={styles.contenido}>
                 <h1 id="titulo-destacado">{peliculaActual.title}</h1>
                 {peliculaActual ? (
                     <p>{peliculaActual.year}</p>
