@@ -1,10 +1,14 @@
-import { Header } from "./components/Header.jsx"
+
+import { Header } from "./components/Header.jsx";
+import Series from "./components/Series.jsx";
 
 function App() {
-
   return (
-    <Header/>
-  )
+    <>
+      <Header />
+      <Series />
+    </>
+  );
 }
 
-export default App
+export default App;
