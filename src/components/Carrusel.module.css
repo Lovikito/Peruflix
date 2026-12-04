@@ -2,10 +2,8 @@
   position: relative;
   display: flex;
   align-items: flex-end;
-  width: calc(100% - 48px);
   max-width: 1232px;
   min-height: 480px;
-  margin: 24px auto;
   padding: 48px 52px;
   border-radius: 20px;
   border: 1px solid var(--border);

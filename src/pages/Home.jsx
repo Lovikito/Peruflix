@@ -1,21 +1,26 @@
 import { proximoEstreno } from "../data/proximoEstreno.js"
 import { CuentaRegresiva } from "../components/CuentaRegresiva.jsx"
+import { Reloj } from "../components/Reloj.jsx"
+import { Carrusel } from "../components/Carrusel"
+import styles from './Home.module.css'
 
 export function Home() {
     return (
-        <main>
-            <section id="estrenos" aria-labelledby="titulo-proximo-estreno">
-                <div>
+        <main className={styles.inicio}>
+            <Carrusel/>
+            <section id="estrenos" className={styles.estreno} aria-labelledby="titulo-proximo-estreno">
+                <div className={styles.encabezadoEstreno}>
                     <div>
-                        <p>Lo que se viene</p>
+                        <p className={styles.etiqueta}>Lo que se viene</p>
                         <h2 id="titulo-proximo-estreno">Próximo estreno</h2>
                     </div>
-
+                    <Reloj />
                 </div>
 
-                <div>
+                <div className={styles.panel}>
                     {proximoEstreno.poster && (
                         <img
+                            className={styles.poster}
                             src={proximoEstreno.poster}
                             alt=""
                             width={380}
@@ -23,9 +28,9 @@ export function Home() {
                             loading="lazy"
                         />
                     )}
-                    <div>
-                        <p>Avengers: Doomsday</p>
-                        <div>
+                    <div className={styles.texto}>
+                        <p className={styles.pelicula}>Avengers: Doomsday</p>
+                        <div className={styles.contador}>
                             <CuentaRegresiva />
                         </div>
                     </div>
