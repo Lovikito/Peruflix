@@ -4,6 +4,7 @@ import { Reloj } from "../components/Reloj.jsx"
 import { Carrusel } from "../components/Carrusel"
 import styles from './Home.module.css'
 import { ContinuarViendo } from "../components/ContinuarViendo.jsx"
+import { ColeccionTitulos } from "../components/ColeccionTitulos.jsx"
 
 export function Home() {
     return (
@@ -38,6 +39,7 @@ export function Home() {
                 </div>
             </section>
             <ContinuarViendo/>
+            <ColeccionTitulos parrafo={'Lo mas visto'} titulo={'Tendencias de la semana'}/>
         </main>
     )
 }
