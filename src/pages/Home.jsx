@@ -3,6 +3,7 @@ import { CuentaRegresiva } from "../components/CuentaRegresiva.jsx"
 import { Reloj } from "../components/Reloj.jsx"
 import { Carrusel } from "../components/Carrusel"
 import styles from './Home.module.css'
+import { ContinuarViendo } from "../components/ContinuarViendo.jsx"
 
 export function Home() {
     return (
@@ -36,6 +37,7 @@ export function Home() {
                     </div>
                 </div>
             </section>
+            <ContinuarViendo/>
         </main>
     )
 }
