@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { peliculas } from "../data/peliculas.js"
 import styles from './Carrusel.module.css'
 
@@ -13,8 +13,16 @@ export function Carrusel() {
         setIndice(actual => (actual + numero + total) % total)
     }
 
+    useEffect(()=> {
+        if (enPausa || (total <= 1)) return
+        const intervalo = setInterval(() => {
+            mover(+1)
+        }, 10000)
+
+        return () => clearInterval(intervalo)
+    }, [enPausa, total])
+
     return (
-        <>
         <section className={styles.carrusel}>
             {(destacadas).map((pelicula, posicion) => (
                 <img
@@ -37,20 +45,19 @@ export function Carrusel() {
                             : 'No se pudieron cargar las películas destacadas.'}
                     </p>
                 )}
-                <div>
-                    <a href="#estrenos">Ver estrenos</a>
-                    <a href="#peliculas">Explorar películas</a>
+                <div className={styles.acciones}>
+                    <a className={styles.primario} href="#estrenos">Ver estrenos</a>
+                    <a className={styles.secundario} href="#peliculas">Explorar películas</a>
+                </div>
+                <div className={styles.controles} role="group" aria-label="Controles del carrusel">
+                    <button type="button" onClick={() => setEnPausa(actual => !actual)}>
+                        {enPausa ? 'Reanudar' : 'Pausar'}
+                    </button>
+                    <button type="button" onClick={() => mover(-1)}>Anterior</button>
+                    <button type="button" onClick={() => mover(+1)}>Siguiente</button>
+                    <span>{indice + 1} / {total}</span>
                 </div>
             </div>
         </section>
-        <div role="group" aria-label="Controles del carrusel">
-            <button type="button" onClick={() => setEnPausa(actual => !actual)}>
-                {enPausa ? 'Reanudar' : 'Pausar'}
-            </button>
-            <button type="button" onClick={() => mover(-1)}>Anterior</button>
-            <button type="button" onClick={() => mover(+1)}>Siguiente</button>
-            <span>{indice + 1} / {total}</span>
-        </div>
-        </>
     )
 }
