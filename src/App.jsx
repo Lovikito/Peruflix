@@ -3,6 +3,7 @@ import { Footer } from "./components/Footer.jsx"
 import { useState, useEffect } from "react"
 import { Reloj } from "./components/Reloj.jsx"
 import { Carrusel } from "./components/Carrusel.jsx"
+import { Home } from "./pages/Home.jsx"
 
 function App() {
   const [tema, setTema] = useState(() => {
@@ -24,6 +25,7 @@ function App() {
     <main>
       <Reloj/>
       <Carrusel/>
+      <Home/>
     </main>
     <Footer/>
     </>
