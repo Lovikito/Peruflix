@@ -1,0 +1,100 @@
+.cuadricula {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 17px;
+    max-width: 1336px;
+    margin: 0 auto;
+    padding: 0 0;
+    list-style: none;
+}
+
+.tarjeta {
+    min-width: 0;
+    font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.marcoPoster {
+    position: relative;
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    background: var(--panel-2);
+    box-shadow: var(--shadow);
+}
+
+.marcoPoster::after {
+    content: "";
+    position: absolute;
+    inset: 52% 0 0;
+    background: linear-gradient(0deg, rgba(5, 7, 15, 0.55), transparent);
+    pointer-events: none;
+}
+
+.poster {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.sinPoster {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    margin: 0;
+    padding: 10px;
+    color: var(--muted);
+    font-size: 11px;
+    text-align: center;
+}
+
+.titulo {
+    margin: 10px 0 3px;
+    overflow: hidden;
+    font-size: 13px;
+    font-weight: 760;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.anio {
+    margin: 0;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.poster {
+    transition: transform 0.45s;
+}
+
+.tarjeta:hover .poster {
+    transform: scale(1.07);
+}
+
+@media (max-width: 1160px) {
+    .cuadricula {
+        gap: 13px;
+        padding-inline: 0px;
+    }
+}
+
+@media (max-width: 950px) {
+    .cuadricula {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 15px;
+        padding-inline: 0px;
+    }
+}
+
+@media (max-width: 650px) {
+    .cuadricula {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px 13px;
+        padding-inline: 0px;
+    }
+
+    .marcoPoster {
+        aspect-ratio: 0.85;
+    }
+}

@@ -17,7 +17,7 @@ function App() {
 
   function alternarTema() {
     setTema((actual) => (actual === "dark" ? "light" : "dark"));
-  }
+  
 
   return (
     <>

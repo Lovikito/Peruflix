@@ -1,0 +1,281 @@
+.header {
+  position: relative;
+  z-index: 10;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.contenido {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-height: 84px;
+  max-width: 1336px;
+  margin: 0 auto;
+  padding: 12px 52px;
+}
+
+.marca {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text);
+  font-size: 23px;
+  font-weight: 850;
+  letter-spacing: 0.7px;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.navegacion {
+  margin-left: 20px;
+}
+
+.navegacion ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.navegacion a {
+  position: relative;
+  display: block;
+  padding: 10px 14px;
+  border-radius: 10px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 670;
+  text-decoration: none;
+
+  &:hover {
+    color: var(--text);
+    background: var(--panel);
+  }
+}
+
+.navegacion a[aria-current='location'] {
+  background: var(--panel-2);
+  color: var(--text);
+}
+
+.navegacion a[aria-current='location']::after {
+  content: "";
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  width: 18px;
+  height: 3px;
+  border-radius: 8px;
+  background: var(--accent);
+  transform: translateX(-50%);
+}
+
+.oculto,
+.menuMovil {
+  display: none;
+}
+
+.buscadorBarra {
+  margin-left: auto;
+}
+
+.buscador form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 167px;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 11px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+}
+
+.buscador svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+  color: var(--muted);
+}
+
+.buscador input {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+
+  &::placeholder {
+    color: var(--subtle);
+  }
+}
+
+.buscador form:focus-within,
+.header :is(a, button):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.acciones {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.botonIcono,
+.botonSesion {
+  display: grid;
+  place-items: center;
+  height: 40px;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  color: var(--text);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.botonIcono {
+  width: 40px;
+  padding: 0;
+  background: transparent;
+
+  &:hover {
+    background: var(--panel-2);
+    border-color: var(--accent);
+  }
+}
+
+.botonIcono svg {
+  width: 18px;
+  height: 18px;
+}
+
+.botonSesion {
+  padding: 0 15px;
+  border: none;
+  background: var(--accent);
+  box-shadow: 0 8px 24px rgba(124, 100, 255, 0.2);
+  color: var(--bg);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 760;
+  white-space: nowrap;
+
+  &:hover {
+    background: var(--accent-dark);
+  }
+}
+
+.botonMenu {
+  display: none;
+}
+
+@media (max-width: 1160px) {
+  .contenido {
+    gap: 14px;
+    padding-inline: 36px;
+  }
+
+  .navegacion {
+    margin-left: 0;
+  }
+
+  .navegacion a {
+    padding-inline: 9px;
+  }
+
+  .acciones {
+    gap: 8px;
+  }
+}
+
+@media (max-width: 950px) {
+  .contenido {
+    min-height: 71px;
+    padding-inline: 25px;
+  }
+
+  .contenido > .navegacion,
+  .menuMovil > .buscador,
+  .menuMovil > .botonSesion {
+    display: none;
+  }
+
+  .botonMenu {
+    display: grid;
+  }
+
+  .menuMovil:not([hidden]) {
+    position: absolute;
+    inset: 100% 0 auto;
+    display: grid;
+    gap: 10px;
+    max-height: calc(100dvh - 72px);
+    overflow-y: auto;
+    padding: 12px 25px 19px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+    box-shadow: var(--shadow);
+  }
+
+  .menuMovil .navegacion a {
+    padding: 12px 15px;
+  }
+}
+
+@media (max-width: 650px) {
+  .contenido {
+    gap: 10px;
+    min-height: 66px;
+    padding-inline: 18px;
+  }
+
+  .marca {
+    font-size: 21px;
+  }
+
+  .buscadorBarra,
+  .sesionBarra {
+    display: none;
+  }
+
+  .botonIcono {
+    width: 36px;
+    height: 36px;
+  }
+
+  .acciones {
+    margin-left: auto;
+  }
+
+  .menuMovil:not([hidden]) {
+    max-height: calc(100dvh - 67px);
+    padding: 12px 18px 17px;
+  }
+
+  .menuMovil > .buscador {
+    display: block;
+  }
+
+  .menuMovil .buscador form {
+    width: 100%;
+    height: 42px;
+  }
+
+  .menuMovil > .botonSesion {
+    display: grid;
+    justify-self: start;
+  }
+
+  .menuMovil .navegacion a {
+    font-size: 12px;
+  }
+}

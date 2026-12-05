@@ -1,0 +1,134 @@
+.carrusel {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  max-width: 1232px;
+  min-height: 480px;
+  padding: 48px 52px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: #101526;
+  box-shadow: var(--hero-shadow);
+  overflow: hidden;
+}
+
+.carrusel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    #101526 0%,
+    rgba(16, 21, 38, 0.92) 34%,
+    rgba(16, 21, 38, 0.45) 65%,
+    rgba(16, 21, 38, 0.15) 100%
+  );
+}
+
+.imagen {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 10%;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+.imagen[data-activo="true"] {
+  opacity: 1;
+}
+
+.contenido {
+  position: relative;
+  z-index: 1;
+  max-width: 520px;
+  color: #f7f7fd;
+}
+
+.contenido h1 {
+  margin: 0 0 8px;
+  font-size: clamp(2.4rem, 5vw, 3.6rem);
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.contenido p {
+  margin: 0 0 22px;
+  color: rgba(247, 247, 253, 0.72);
+  font-size: 0.95rem;
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.acciones a {
+  padding: 11px 20px;
+  border-radius: 12px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.primario {
+  background: #ffffff;
+  color: #090d18;
+}
+
+.primario:hover {
+  background: #e9ecf5;
+}
+
+.secundario {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #f7f7fd;
+}
+
+.secundario:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.controles {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.controles button {
+  padding: 7px 14px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(16, 21, 38, 0.55);
+  color: rgba(247, 247, 253, 0.88);
+  font: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.controles button:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.controles span {
+  margin-left: 4px;
+  color: rgba(247, 247, 253, 0.65);
+  font-size: 0.8rem;
+}
+
+@media (max-width: 650px) {
+  .carrusel {
+    width: calc(100% - 32px);
+    min-height: 400px;
+    margin: 16px auto;
+    padding: 28px 22px;
+  }
+}
