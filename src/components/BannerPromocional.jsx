@@ -12,24 +12,24 @@ export function BannerPromocional({ etiqueta, titulo, descripcion, imagen, accio
     )
     
     return (
-        <section>
-            <div>
-                <div>
-                    {etiqueta && <p>{etiqueta}</p>}
+        <section className={styles.banner}>
+            <div className={styles.contenido}>
+                <div className={styles.texto}>
+                    {etiqueta && <p className={styles.etiqueta}>{etiqueta}</p>}
                     <h2 id={idTitulo}>{titulo}</h2>
-                    {descripcion && <p>{descripcion}</p>}
+                    {descripcion && <p className={styles.descripcion}>{descripcion}</p>}
                     {children}
                 </div>
                 {accion && (accion.href ? (
-                    <a href={accion.href}>{contenidoAccion}</a>
+                    <a className={styles.accion} href={accion.href}>{contenidoAccion}</a>
                 ) : (
-                    <button type="button" onClick={accion.onClick}>
+                    <button className={styles.accion} type="button" onClick={accion.onClick}>
                         {contenidoAccion}
                     </button>
                 ))}
             </div>
             {imagen && (
-                <div>
+                <div className={styles.arte}>
                     <img src={imagen} alt="" loading="lazy" />
                 </div>
             )}
