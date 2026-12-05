@@ -1,4 +1,4 @@
-export const tendenciaPeliculas = [
+export const tendenciaPeliculasSeries = [
     {
         id: "tt4154796",
         title: "Avengers: Endgame",

@@ -1,5 +1,5 @@
 import { TarjetaPelicula } from "./TarjetaPelicula"
-import { tendenciaPeliculas } from "../data/tendenciaPeliculas.js"
+import { tendenciaPeliculasSeries } from "../data/tendenciaPeliculasSeries.js"
 import estilosTarjeta from './TarjetaPelicula.module.css'
 import styles from './ColeccionTitulos.module.css'
 
@@ -9,7 +9,7 @@ export function ColeccionTitulos({parrafo, titulo}) {
             <p className={styles.etiqueta}>{parrafo}</p>
             <h2 id="titulo-continuar">{titulo}</h2>
             <ul className={estilosTarjeta.cuadricula}>
-                {tendenciaPeliculas.map(pelicula => (
+                {tendenciaPeliculasSeries.map(pelicula => (
                     <TarjetaPelicula pelicula={pelicula} etiquetaTipo={pelicula.etiqueta} />
                 ))}
             </ul>
