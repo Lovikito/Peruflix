@@ -75,7 +75,7 @@
 @media (max-width: 1160px) {
     .cuadricula {
         gap: 13px;
-        padding-inline: 36px;
+        padding-inline: 0px;
     }
 }
 
@@ -83,7 +83,7 @@
     .cuadricula {
         grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 15px;
-        padding-inline: 25px;
+        padding-inline: 0px;
     }
 }
 
@@ -91,7 +91,7 @@
     .cuadricula {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 18px 13px;
-        padding-inline: 18px;
+        padding-inline: 0px;
     }
 
     .marcoPoster {
