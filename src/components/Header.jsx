@@ -66,7 +66,7 @@ export function Header({ tema, onAlternarTema }){
             <div className={styles.contenido}>
                 <a className={styles.marca} href="#inicio" onClick={cerrarMenu}>
                     <IconPlanet stroke={1} aria-hidden="true" />
-                    <span>orbit.</span>
+                    <span>Peruflix</span>
                 </a>
 
                 <nav className={styles.navegacion} aria-label="Navegación principal">
