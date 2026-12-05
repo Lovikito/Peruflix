@@ -5,6 +5,7 @@ import { Carrusel } from "../components/Carrusel"
 import styles from './Home.module.css'
 import { ContinuarViendo } from "../components/ContinuarViendo.jsx"
 import { ColeccionTitulos } from "../components/ColeccionTitulos.jsx"
+import { BannerPromocional } from "../components/BannerPromocional.jsx"
 
 export function Home() {
     return (
@@ -40,6 +41,12 @@ export function Home() {
             </section>
             <ContinuarViendo/>
             <ColeccionTitulos parrafo={'Lo mas visto'} titulo={'Tendencias de la semana'}/>
+            <BannerPromocional
+                etiqueta="Orbit Store"
+                titulo="Las películas que amas, para siempre."
+                descripcion="Explora nuestra tienda de compra digital."
+                accion={{ texto: 'Explorar tienda', href: '#tienda' }}
+            />
         </main>
     )
 }
