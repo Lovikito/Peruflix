@@ -1,0 +1,12 @@
+.login {
+  background-color: #111111;
+  color: white;
+  min-height: 100vh;
+  padding: 16px;
+}
+
+.login input[type="email"],
+.login input[type="password"] {
+  width: 395px;
+  max-width: 100%;
+}
