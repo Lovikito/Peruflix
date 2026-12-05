@@ -1,5 +1,6 @@
 import { useId } from 'react'
 import { IconArrowRight } from '@tabler/icons-react'
+import styles from './BannerPromocional.module.css'
 
 export function BannerPromocional({ etiqueta, titulo, descripcion, imagen, accion, children }) {
     
