@@ -291,6 +291,16 @@
     font-weight: 600;
 }
 
+.error {
+    margin: 0;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--panel-3);
+    color: #ff8b94;
+    font-size: 13px;
+    font-weight: 600;
+}
+
 .cabeceraAsistente {
     display: flex;
     align-items: center;

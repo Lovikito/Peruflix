@@ -4,7 +4,7 @@ export const sugerenciasBusqueda = [
   '¿Cómo cancelo mi suscripción?',
   '¿Cómo actualizo mi método de pago?',
   '¿En cuántos dispositivos puedo ver a la vez?',
-  '¿Puedo descargar videos?',
+  'Puedo descargar videos',
 ]
 
 export const categoriasSoporte = [

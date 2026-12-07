@@ -34,6 +34,7 @@ export function Soporte() {
     descripcion: '',
   })
   const [enviado, setEnviado] = useState(false)
+  const [errorFormulario, setErrorFormulario] = useState('')
 
   const textoBusqueda = busqueda.trim().toLowerCase()
 
@@ -52,11 +53,24 @@ export function Soporte() {
     const { name, value } = e.target
     setFormulario((anterior) => ({ ...anterior, [name]: value }))
     if (enviado) setEnviado(false)
+    if (errorFormulario) setErrorFormulario('')
   }
 
   function manejarEnvio(e) {
     e.preventDefault()
+
+    const nombre = formulario.nombre.trim()
+    const correo = formulario.correo.trim()
+    const categoria = formulario.categoria.trim()
+    const descripcion = formulario.descripcion.trim()
+
+    if (!nombre || !correo || !categoria || !descripcion) {
+      setErrorFormulario('Completa todos los campos sin dejar solo espacios en blanco.')
+      return
+    }
+
     setEnviado(true)
+    setErrorFormulario('')
     setFormulario({
       nombre: '',
       correo: '',
@@ -219,6 +233,12 @@ export function Soporte() {
               <IconSend size={16} aria-hidden="true" />
               Enviar consulta
             </button>
+
+            {errorFormulario && (
+              <p className={styles.error} role="alert">
+                {errorFormulario}
+              </p>
+            )}
 
             {enviado && (
               <p className={styles.confirmacion} role="status">
