@@ -10,7 +10,7 @@ export function Footer() {
                 <div>
                     <a className={styles.marca} href="#inicio" aria-label="Orbit, ir al inicio">
                         <IconPlanet stroke={1} aria-hidden="true" />
-                        <span>orbit.</span>
+                        <span>Peruflix</span>
                     </a>
                     <p className={styles.descripcion}>
                         Historias que te llevan más lejos. Una plataforma ficticia creada como prototipo educativo en React, CSS y JavaScript.
@@ -28,7 +28,7 @@ export function Footer() {
                 </nav>
             </header>
             <p className={styles.pie}>
-                © 2026 ORBIT · Prototipo de interfaz · Sin streaming, cuentas ni pagos reales
+                © 2026 Peruflix · Prototipo de interfaz · Sin streaming, cuentas ni pagos reales
             </p>
         </footer>
     )
