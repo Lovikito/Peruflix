@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Header } from "./components/Header.jsx";
 import { Footer } from "./components/Footer.jsx";
 import { Home } from "./pages/Home.jsx";
+import { Soporte } from "./pages/Soporte.jsx";
 import Series from "./components/Series.jsx";
 
 function App() {
@@ -24,6 +25,7 @@ function App() {
       <Header tema={tema} onAlternarTema={alternarTema} />
       <Home />
       <Series />
+      <Soporte />
       <Footer />
     </>
   );
