@@ -4,7 +4,7 @@ export function Login() {
   return (
     <section className="login">
       <header>
-        <h1>▶ PERUFLIX</h1>
+        <h1>PERUFLIX</h1>
         <p>Películas y series sin límites</p>
         <hr />
       </header>
@@ -36,10 +36,6 @@ export function Login() {
 
         <p>¿No tienes cuenta? <a href="#">Regístrate ahora</a></p>
       </main>
-
-      <footer>
-        <p><small>© 2026 PERUFLIX | Todos los derechos reservados</small></p>
-      </footer>
     </section>
   )
 }
