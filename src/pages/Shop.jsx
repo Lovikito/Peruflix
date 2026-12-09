@@ -102,6 +102,18 @@ function Shop() {
           Descubre historias increíbles y crea tu propia colección digital.
         </p>
 
+        <button
+        className="btn-volver-home"
+        onClick={() =>
+            window.scrollTo({
+            top: 0,
+            behavior: "smooth",
+            })
+        }
+        >
+        ← Volver al Inicio
+        </button>
+
       </section>
 
       <section className="shop-catalogo">

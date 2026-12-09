@@ -396,3 +396,24 @@
     width: 100%;
   }
 }
+
+.btn-volver-home {
+  display: inline-block;
+  margin-top: 25px;
+  padding: 12px 24px;
+
+  background-color: white;
+  color: #e50914;
+
+  text-decoration: none;
+  font-weight: 700;
+
+  border-radius: 10px;
+
+  transition: all 0.3s ease;
+}
+
+.btn-volver-home:hover {
+  background-color: #f3f4f6;
+  transform: translateY(-2px);
+}
