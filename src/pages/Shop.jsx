@@ -16,8 +16,8 @@ const productos = [
     descripcion:
       "Un grupo de amigos descubre misterios sobrenaturales en su pequeño pueblo.",
     imagen: strangerThings,
-    precioCompra: 49.90,
-    precioAlquiler: 9.90,
+    precioCompra: 49.9,
+    precioAlquiler: 9.9,
   },
   {
     id: 2,
@@ -26,8 +26,8 @@ const productos = [
     descripcion:
       "Merlina Addams investiga sucesos extraños en la Academia Nunca Más.",
     imagen: merlina,
-    precioCompra: 44.90,
-    precioAlquiler: 8.90,
+    precioCompra: 44.9,
+    precioAlquiler: 8.9,
   },
   {
     id: 3,
@@ -36,8 +36,8 @@ const productos = [
     descripcion:
       "Competidores participan en juegos infantiles con consecuencias mortales.",
     imagen: squidGame,
-    precioCompra: 54.90,
-    precioAlquiler: 10.90,
+    precioCompra: 54.9,
+    precioAlquiler: 10.9,
   },
   {
     id: 4,
@@ -46,8 +46,8 @@ const productos = [
     descripcion:
       "Joel debe proteger a Ellie en un mundo devastado.",
     imagen: theLastOfUs,
-    precioCompra: 59.90,
-    precioAlquiler: 11.90,
+    precioCompra: 59.9,
+    precioAlquiler: 11.9,
   },
   {
     id: 5,
@@ -56,8 +56,8 @@ const productos = [
     descripcion:
       "Un profesor de química comienza una nueva vida llena de riesgos.",
     imagen: breakingBad,
-    precioCompra: 69.90,
-    precioAlquiler: 12.90,
+    precioCompra: 69.9,
+    precioAlquiler: 12.9,
   },
   {
     id: 6,
@@ -66,8 +66,8 @@ const productos = [
     descripcion:
       "Luffy busca el legendario tesoro One Piece junto a su tripulación.",
     imagen: onePiece,
-    precioCompra: 39.90,
-    precioAlquiler: 7.90,
+    precioCompra: 39.9,
+    precioAlquiler: 7.9,
   },
 ];
 
@@ -83,16 +83,31 @@ function Shop() {
 
   return (
     <main className="shop-container" id="tienda">
+
       <section className="shop-banner">
-        <h1>Tienda Peruflix</h1>
+
+        <span className="shop-etiqueta">
+          🎬 PERUFLIX STORE
+        </span>
+
+        <h1>
+          Tu próxima película favorita
+          <br />
+          te está esperando.
+        </h1>
+
         <p>
-          Comparte de un momento divertido o disfrútalo para toda la vida.
-          <br />¡Alquila o compra tu serie/video favorito!
+          Compra películas y series para siempre o alquílalas al mejor precio.
+          <br />
+          Descubre historias increíbles y crea tu propia colección digital.
         </p>
+
       </section>
 
       <section className="shop-catalogo">
+
         <div className="shop-header">
+
           <h2>Catálogo Digital</h2>
 
           <input
@@ -101,11 +116,16 @@ function Shop() {
             value={busqueda}
             onChange={(e) => setBusqueda(e.target.value)}
           />
+
         </div>
 
         <div className="shop-grid">
+
           {productosFiltrados.map((producto) => (
-            <article key={producto.id} className="shop-card">
+            <article
+              key={producto.id}
+              className="shop-card"
+            >
               <img
                 src={producto.imagen}
                 alt={producto.titulo}
@@ -113,6 +133,7 @@ function Shop() {
               />
 
               <div className="shop-info">
+
                 <span className="shop-categoria">
                   {producto.categoria}
                 </span>
@@ -122,16 +143,19 @@ function Shop() {
                 <p>{producto.descripcion}</p>
 
                 <div className="shop-precios">
+
                   <span>
-                    Alquiler: S/ {producto.precioAlquiler}
+                    🎟️ Alquiler: S/ {producto.precioAlquiler}
                   </span>
 
                   <span>
-                    Compra: S/ {producto.precioCompra}
+                    🛒 Compra: S/ {producto.precioCompra}
                   </span>
+
                 </div>
 
                 <div className="shop-botones">
+
                   <button
                     className="btn-alquilar"
                     onClick={() =>
@@ -160,16 +184,23 @@ function Shop() {
                   >
                     Ver detalles
                   </button>
+
                 </div>
+
               </div>
+
             </article>
           ))}
+
         </div>
+
       </section>
 
       {seleccionado && (
         <section className="modal-detalle">
+
           <div className="detalle-card">
+
             <button
               className="cerrar"
               onClick={() => setSeleccionado(null)}
@@ -192,17 +223,20 @@ function Shop() {
             </p>
 
             <p>
-              <strong>Alquiler:</strong> S/
-              {seleccionado.precioAlquiler}
+              <strong>Precio de alquiler:</strong>{" "}
+              S/ {seleccionado.precioAlquiler}
             </p>
 
             <p>
-              <strong>Compra:</strong> S/
-              {seleccionado.precioCompra}
+              <strong>Precio de compra:</strong>{" "}
+              S/ {seleccionado.precioCompra}
             </p>
+
           </div>
+
         </section>
       )}
+
     </main>
   );
 }
