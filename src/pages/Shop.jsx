@@ -12,7 +12,7 @@ const productos = [
   {
     id: 1,
     titulo: "Stranger Things",
-    categoria: "Ciencia ficción",
+    categoria: "CIENCIA FICCIÓN",
     descripcion:
       "Un grupo de amigos descubre misterios sobrenaturales en su pequeño pueblo.",
     imagen: strangerThings,
@@ -22,7 +22,7 @@ const productos = [
   {
     id: 2,
     titulo: "Merlina",
-    categoria: "Misterio",
+    categoria: "MISTERIO",
     descripcion:
       "Merlina Addams investiga sucesos extraños en la Academia Nunca Más.",
     imagen: merlina,
@@ -32,7 +32,7 @@ const productos = [
   {
     id: 3,
     titulo: "El Juego del Calamar",
-    categoria: "Suspenso",
+    categoria: "SUSPENSO",
     descripcion:
       "Competidores participan en juegos infantiles con consecuencias mortales.",
     imagen: squidGame,
@@ -42,7 +42,7 @@ const productos = [
   {
     id: 4,
     titulo: "The Last of Us",
-    categoria: "Drama",
+    categoria: "DRAMA",
     descripcion:
       "Joel debe proteger a Ellie en un mundo devastado.",
     imagen: theLastOfUs,
@@ -52,7 +52,7 @@ const productos = [
   {
     id: 5,
     titulo: "Breaking Bad",
-    categoria: "Crimen",
+    categoria: "CRIMEN",
     descripcion:
       "Un profesor de química comienza una nueva vida llena de riesgos.",
     imagen: breakingBad,
@@ -62,7 +62,7 @@ const productos = [
   {
     id: 6,
     titulo: "One Piece",
-    categoria: "Aventura",
+    categoria: "AVENTURA",
     descripcion:
       "Luffy busca el legendario tesoro One Piece junto a su tripulación.",
     imagen: onePiece,
@@ -75,10 +75,12 @@ function Shop() {
   const [busqueda, setBusqueda] = useState("");
   const [seleccionado, setSeleccionado] = useState(null);
 
+  const textoBusqueda = busqueda.trim().toLowerCase();
+
   const productosFiltrados = productos.filter(
     (producto) =>
-      producto.titulo.toLowerCase().includes(busqueda.toLowerCase()) ||
-      producto.descripcion.toLowerCase().includes(busqueda.toLowerCase())
+      producto.titulo.toLowerCase().includes(textoBusqueda) ||
+      producto.descripcion.toLowerCase().includes(textoBusqueda)
   );
 
   return (
@@ -103,15 +105,15 @@ function Shop() {
         </p>
 
         <button
-        className="btn-volver-home"
-        onClick={() =>
+          className="btn-volver-home"
+          onClick={() =>
             window.scrollTo({
-            top: 0,
-            behavior: "smooth",
+              top: 0,
+              behavior: "smooth",
             })
-        }
+          }
         >
-        ← Volver al Inicio
+          ← Volver al Inicio
         </button>
 
       </section>
@@ -157,11 +159,11 @@ function Shop() {
                 <div className="shop-precios">
 
                   <span>
-                    🎟️ Alquiler: S/ {producto.precioAlquiler}
+                    🎟️ Alquiler: S/ {producto.precioAlquiler.toFixed(2)}
                   </span>
 
                   <span>
-                    🛒 Compra: S/ {producto.precioCompra}
+                    🛒 Compra: S/ {producto.precioCompra.toFixed(2)}
                   </span>
 
                 </div>
@@ -236,12 +238,12 @@ function Shop() {
 
             <p>
               <strong>Precio de alquiler:</strong>{" "}
-              S/ {seleccionado.precioAlquiler}
+              S/ {seleccionado.precioAlquiler.toFixed(2)}
             </p>
 
             <p>
               <strong>Precio de compra:</strong>{" "}
-              S/ {seleccionado.precioCompra}
+              S/ {seleccionado.precioCompra.toFixed(2)}
             </p>
 
           </div>
