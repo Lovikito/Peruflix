@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import { Header } from "./components/Header.jsx";
 import { Footer } from "./components/Footer.jsx";
@@ -17,7 +18,7 @@ function App() {
 
   function alternarTema() {
     setTema((actual) => (actual === "dark" ? "light" : "dark"));
-  
+  }
 
   return (
     <>
