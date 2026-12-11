@@ -68,7 +68,8 @@
   margin-bottom: 16px;
 }
 
-.acciones a {
+.acciones a,
+.acciones button {
   padding: 11px 20px;
   border-radius: 12px;
   font-size: 0.85rem;
@@ -91,8 +92,8 @@
   color: #f7f7fd;
 }
 
-.secundario:hover {
-  background: rgba(255, 255, 255, 0.16);
+.secundario:disabled {
+  opacity: 0.55;
 }
 
 .controles {

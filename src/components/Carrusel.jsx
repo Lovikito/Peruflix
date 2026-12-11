@@ -47,7 +47,7 @@ export function Carrusel() {
                 )}
                 <div className={styles.acciones}>
                     <a className={styles.primario} href="#estrenos">Ver estrenos</a>
-                    <a className={styles.secundario} href="#peliculas">Explorar películas</a>
+                    <button type="button" className={styles.secundario} disabled>Explorar películas</button>
                 </div>
                 <div className={styles.controles} role="group" aria-label="Controles del carrusel">
                     <button type="button" onClick={() => setEnPausa(actual => !actual)}>
