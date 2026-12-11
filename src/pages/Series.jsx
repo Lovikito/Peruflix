@@ -99,7 +99,7 @@ function obtenerCategoria(generos) {
 }
 
 // COMPONENTE SERIES
-export function Series() {
+export default function Series() {
     const [seriesAPI, setSeriesAPI] = useState([]);
     const [busqueda, setBusqueda] = useState("");
     const [categoria, setCategoria] = useState("Todas");
