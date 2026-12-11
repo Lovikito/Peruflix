@@ -3,7 +3,9 @@ import { useState, useEffect } from "react";
 import { Header } from "./components/Header.jsx";
 import { Footer } from "./components/Footer.jsx";
 import { Home } from "./pages/Home.jsx";
-import Series from "./components/Series.jsx";
+import { Soporte } from "./pages/Soporte.jsx";
+import { Login } from "./pages/Login.jsx";
+import { Series } from "./pages/Series.jsx";
 
 function App() {
   const [tema, setTema] = useState(() => {
@@ -25,6 +27,8 @@ function App() {
       <Header tema={tema} onAlternarTema={alternarTema} />
       <Home />
       <Series />
+      <Soporte />
+      <Login/>
       <Footer />
     </>
   );
