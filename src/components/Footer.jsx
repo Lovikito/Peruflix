@@ -21,7 +21,16 @@ export function Footer() {
                 <nav className={styles.enlaces} aria-label="Navegación del pie de página">
                     {enlaces.map(({ href, texto }) => (
                         href ? (
-                            <Link key={texto} to={href}>{href === '/soporte' ? 'Ayuda' : texto}</Link>
+                            <Link
+                            key={texto}
+                            to={href}
+                            onClick={()=> {
+                                if (href === '/' && window.location.pathname === '/') {
+                                    window.scrollTo({ top: 0, behavior: 'smooth' })
+                                    }
+                            }}>
+                                {href === '/soporte' ? 'Ayuda' : texto}
+                            </Link>
                         ) : (
                             <span key={texto} role="link" aria-disabled="true">{texto}</span>
                         )
