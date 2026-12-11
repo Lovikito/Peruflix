@@ -74,16 +74,32 @@ const seriesOriginales = [
     }
 ];
 
-const equivalencias = {
-    "Science-Fiction": "Ciencia ficción",
-    "Mystery": "Misterio",
-    "Thriller": "Suspenso",
-    "Drama": "Drama",
-    "Crime": "Crimen",
-    "Adventure": "Aventura"
-};
+const categorias = [
+    "Todas",
+    "Ciencia ficción",
+    "Misterio",
+    "Suspenso",
+    "Drama",
+    "Crimen",
+    "Aventura"
+];
 
-function Series() {
+// CONVERTIR LOS GÉNEROS DE OMDb A ESPAÑOL
+function obtenerCategoria(generos) {
+    const texto = (generos || "").toLowerCase();
+
+    if (texto.includes("sci-fi")) return "Ciencia ficción";
+    if (texto.includes("mystery")) return "Misterio";
+    if (texto.includes("thriller")) return "Suspenso";
+    if (texto.includes("crime")) return "Crimen";
+    if (texto.includes("adventure")) return "Aventura";
+    if (texto.includes("drama")) return "Drama";
+
+    return null;
+}
+
+// COMPONENTE SERIES
+export function Series() {
     const [seriesAPI, setSeriesAPI] = useState([]);
     const [busqueda, setBusqueda] = useState("");
     const [categoria, setCategoria] = useState("Todas");
@@ -92,69 +108,130 @@ function Series() {
     const [cargando, setCargando] = useState(true);
     const [error, setError] = useState("");
 
-    // CONSULTAR API TVMAZE
-    useEffect(() => {
-        fetch("https://api.tvmaze.com/shows?page=0")
-            .then((respuesta) => {
-                if (!respuesta.ok) {
-                    throw new Error("Error al consultar la API");
-                }
-                return respuesta.json();
-            })
-            .then((datos) => {
-                const convertidas = datos
-                    .map((serie) => {
-                        const genero = (serie.genres || [])
-                            .find((item) => equivalencias[item]);
+    const API_KEY = import.meta.env.VITE_OMDB_API_KEY;
 
-                        if (!genero) return null;
+    // CONSULTAR SERIES EN OMDb
+    useEffect(() => {
+        let cancelado = false;
+
+        const consultarSeries = async () => {
+            setCargando(true);
+            setError("");
+
+            if (!API_KEY) {
+                setError("No se encontró la clave de OMDb. Revisa tu archivo .env.");
+                setCargando(false);
+                return;
+            }
+
+            const termino = busqueda.trim();
+            if (termino.length < 3) {
+                setSeriesAPI([]);
+                setCargando(false);
+                return;
+            }
+
+
+            try {
+                const parametros = new URLSearchParams({
+                    apikey: API_KEY,
+                    s: termino,
+                    type: "series",
+                    page: "1"
+                });
+
+                const respuesta = await fetch(
+                    `https://www.omdbapi.com/?${parametros}`
+                );
+
+                const datos = await respuesta.json();
+
+                if (datos.Response === "False") {
+                    throw new Error(datos.Error || "No se encontraron series.");
+                }
+
+                const detalles = await Promise.all(
+                    datos.Search.map(async (serie) => {
+                        const urlDetalle = new URLSearchParams({
+                            apikey: API_KEY,
+                            i: serie.imdbID,
+                            plot: "full"
+                        });
+
+                        const respuestaDetalle = await fetch(
+                            `https://www.omdbapi.com/?${urlDetalle}`
+                        );
+
+                        const detalle = await respuestaDetalle.json();
+
+                        if (detalle.Response === "False") {
+                            return null;
+                        }
+
+                        const categoriaSerie = obtenerCategoria(detalle.Genre);
+
+                        if (!categoriaSerie) {
+                            return null;
+                        }
 
                         return {
-                            id: `api-${serie.id}`,
-                            titulo: serie.name || "Sin título",
-                            categoria: equivalencias[genero],
-                            descripcion: serie.summary
-                                ? serie.summary.replace(/<[^>]*>/g, "")
-                                : "Sin descripción disponible.",
-                            imagen: serie.image?.medium || "",
-                            imagenOriginal: serie.image?.original || "",
+                            id: detalle.imdbID,
+                            titulo: detalle.Title || "Sin título",
+                            categoria: categoriaSerie,
+                            descripcion: detalle.Plot || "Sin descripción disponible.",
+                            imagen: detalle.Poster !== "N/A" ? detalle.Poster : "",
+                            imagenOriginal: detalle.Poster !== "N/A" ? detalle.Poster : "",
                             temporadas: [],
-                            estado: serie.status || "No disponible",
-                            estreno: serie.premiered || "No disponible",
-                            idioma: serie.language || "No disponible",
-                            duracion: serie.runtime || null,
-                            sitioWeb: serie.officialSite || ""
+                            estado: detalle.Year || "No disponible",
+                            estreno: detalle.Released || "No disponible",
+                            idioma: detalle.Language || "No disponible",
+                            duracion: detalle.Runtime || "No disponible",
+                            generos: detalle.Genre || "",
+                            puntuacion: detalle.imdbRating || "No disponible",
+                            totalTemporadas: detalle.totalSeasons || "No disponible"
                         };
                     })
-                    .filter(Boolean);
+                );
 
-                setSeriesAPI(convertidas);
-                setCargando(false);
-            })
-            .catch((error) => {
-                console.error("Error:", error);
-                setError("No se pudieron cargar las series de la API.");
-                setCargando(false);
-            });
-    }, []);
+                if (!cancelado) {
+                    setSeriesAPI(detalles.filter(Boolean));
+                }
 
-    const categorias = [
-        "Todas",
-        "Ciencia ficción",
-        "Misterio",
-        "Suspenso",
-        "Drama",
-        "Crimen",
-        "Aventura"
-    ];
+            } catch (errorAPI) {
+                console.error("Error OMDb:", errorAPI);
 
-    // UNIR SERIES ORIGINALES Y SERIES DE LA API
+                if (!cancelado) {
+                    setSeriesAPI([]);
+                    setError(errorAPI.message || "No se pudieron cargar las series.");
+                }
+            } finally {
+                if (!cancelado) {
+                    setCargando(false);
+                }
+            }
+        };
+
+        const temporizador = setTimeout(consultarSeries, 500);
+
+        return () => {
+            cancelado = true;
+            clearTimeout(temporizador);
+        };
+    }, [busqueda, API_KEY]);
+
+    // UNIR SERIES ORIGINALES Y SERIES DE OMDb SIN DUPLICADOS
     const todasLasSeries = [
         ...seriesOriginales,
-        ...seriesAPI
+        ...seriesAPI.filter(
+            (serie) =>
+                !seriesOriginales.some(
+                    (original) =>
+                        original.titulo.toLowerCase() === serie.titulo.toLowerCase()
+                )
+        )
     ];
 
-    // BUSCAR Y FILTRAR
+    // BUSCADOR Y FILTROS
     const filtradas = todasLasSeries.filter((serie) => {
         const texto = busqueda.toLowerCase();
 
@@ -163,13 +240,11 @@ function Series() {
             serie.descripcion.toLowerCase().includes(texto);
 
         const coincideCategoria =
-            categoria === "Todas" ||
-            serie.categoria === categoria;
+            categoria === "Todas" || serie.categoria === categoria;
 
         return coincideTexto && coincideCategoria;
     });
 
-    // MÁXIMO 12 SERIES POR CATEGORÍA
     const seriesMostradas = filtradas.slice(0, 12);
 
     return (
@@ -218,7 +293,7 @@ function Series() {
 
                 {cargando && (
                     <p className="sin-resultados">
-                        Cargando series...
+                        Cargando series de OMDb...
                     </p>
                 )}
 
@@ -296,7 +371,8 @@ function Series() {
                             className="detalle-poster"
                             src={
                                 seleccionada.imagenOriginal ||
-                                seleccionada.imagen
+                                seleccionada.imagen ||
+                                "https://placehold.co/300x450/222/fff?text=Sin+imagen"
                             }
                             alt={`Póster de ${seleccionada.titulo}`}
                         />
@@ -351,7 +427,7 @@ function Series() {
                                     <h3>Información de la serie</h3>
 
                                     <p>
-                                        <strong>Estado:</strong>{" "}
+                                        <strong>Año:</strong>{" "}
                                         {seleccionada.estado}
                                     </p>
 
@@ -367,20 +443,23 @@ function Series() {
 
                                     <p>
                                         <strong>Duración:</strong>{" "}
-                                        {seleccionada.duracion
-                                            ? `${seleccionada.duracion} minutos`
-                                            : "No disponible"}
+                                        {seleccionada.duracion}
                                     </p>
 
-                                    {seleccionada.sitioWeb && (
-                                        <a
-                                            href={seleccionada.sitioWeb}
-                                            target="_blank"
-                                            rel="noreferrer"
-                                        >
-                                            Visitar página oficial
-                                        </a>
-                                    )}
+                                    <p>
+                                        <strong>Temporadas:</strong>{" "}
+                                        {seleccionada.totalTemporadas}
+                                    </p>
+
+                                    <p>
+                                        <strong>Calificación IMDb:</strong>{" "}
+                                        {seleccionada.puntuacion}
+                                    </p>
+
+                                    <p>
+                                        <strong>Géneros:</strong>{" "}
+                                        {seleccionada.generos}
+                                    </p>
                                 </>
                             )}
 
@@ -392,5 +471,3 @@ function Series() {
         </main>
     );
 }
-
-export default Series;
