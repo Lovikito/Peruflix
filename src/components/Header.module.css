@@ -41,7 +41,7 @@
   padding: 0;
 }
 
-.navegacion a {
+.navegacion :is(a, [aria-disabled='true']) {
   position: relative;
   display: block;
   padding: 10px 14px;
@@ -51,18 +51,23 @@
   font-weight: 670;
   text-decoration: none;
 
-  &:hover {
-    color: var(--text);
-    background: var(--panel);
-  }
 }
 
-.navegacion a[aria-current='location'] {
+.navegacion a:hover {
+  color: var(--text);
+  background: var(--panel);
+}
+
+.navegacion [aria-disabled='true'] {
+  opacity: 0.55;
+}
+
+.navegacion a[aria-current='page'] {
   background: var(--panel-2);
   color: var(--text);
 }
 
-.navegacion a[aria-current='location']::after {
+.navegacion a[aria-current='page']::after {
   content: "";
   position: absolute;
   bottom: 4px;
@@ -188,7 +193,7 @@
     margin-left: 0;
   }
 
-  .navegacion a {
+  .navegacion :is(a, [aria-disabled='true']) {
     padding-inline: 9px;
   }
 
@@ -226,7 +231,7 @@
     box-shadow: var(--shadow);
   }
 
-  .menuMovil .navegacion a {
+  .menuMovil .navegacion :is(a, [aria-disabled='true']) {
     padding: 12px 15px;
   }
 }
@@ -275,7 +280,7 @@
     justify-self: start;
   }
 
-  .menuMovil .navegacion a {
+  .menuMovil .navegacion :is(a, [aria-disabled='true']) {
     font-size: 12px;
   }
 }

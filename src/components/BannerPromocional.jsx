@@ -23,7 +23,7 @@ export function BannerPromocional({ etiqueta, titulo, descripcion, imagen, accio
                 {accion && (accion.href ? (
                     <a className={styles.accion} href={accion.href}>{contenidoAccion}</a>
                 ) : (
-                    <button className={styles.accion} type="button" onClick={accion.onClick}>
+                    <button className={styles.accion} type="button" onClick={accion.onClick} disabled={accion.deshabilitada}>
                         {contenidoAccion}
                     </button>
                 ))}

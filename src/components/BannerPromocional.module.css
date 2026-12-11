@@ -51,8 +51,14 @@
     cursor: pointer;
 }
 
-.accion:hover {
+.accion:enabled:hover,
+a.accion:hover {
     background: var(--accent-dark);
+}
+
+.accion:disabled {
+    opacity: 0.55;
+    cursor: default;
 }
 
 .accion:focus-visible {

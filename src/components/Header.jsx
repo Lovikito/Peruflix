@@ -1,24 +1,12 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
+import { Link, NavLink } from 'react-router'
 import { IconPlanet, IconMoon, IconSun, IconBrandAppgallery, IconSearch, IconMenu2, IconX } from '@tabler/icons-react'
 import { enlaces } from '../data/enlacesNavegacion.js'
 import styles from './Header.module.css'
 
 export function Header({ tema, onAlternarTema }){
     const [menuAbierto, setMenuAbierto] = useState(false)
-    const [hashActual, setHashActual] = useState(() =>
-        typeof window === 'undefined' ? '' : window.location.hash
-    )
     const botonMenu = useRef(null)
-    const enlaceActivo = enlaces.some(({ href }) => href === hashActual) ? hashActual : '#inicio'
-
-    useEffect(() => {
-        function actualizarHash() {
-            setHashActual(window.location.hash)
-        }
-
-        window.addEventListener('hashchange', actualizarHash)
-        return () => window.removeEventListener('hashchange', actualizarHash)
-    }, [])
 
     function cerrarMenu() {
         setMenuAbierto(false)
@@ -34,14 +22,12 @@ export function Header({ tema, onAlternarTema }){
     const listaEnlaces = (
         <ul>
             {enlaces.map(({ href, texto }) => (
-                <li key={href}>
-                    <a
-                        href={href}
-                        aria-current={href === enlaceActivo ? 'location' : undefined}
-                        onClick={cerrarMenu}
-                    >
-                        {texto}
-                    </a>
+                <li key={texto}>
+                    {href ? (
+                        <NavLink to={href} end onClick={cerrarMenu}>{texto}</NavLink>
+                    ) : (
+                        <span role="link" aria-disabled="true">{texto}</span>
+                    )}
                 </li>
             ))}
         </ul>
@@ -58,16 +44,16 @@ export function Header({ tema, onAlternarTema }){
     )
 
     const iniciarSesion = (
-        <button className={styles.botonSesion} type="button">Iniciar sesión</button>
+        <Link className={styles.botonSesion} to="/login" onClick={cerrarMenu}>Iniciar sesión</Link>
     )
 
     return (
         <header className={styles.header} onKeyDown={manejarTeclado}>
             <div className={styles.contenido}>
-                <a className={styles.marca} href="#inicio" onClick={cerrarMenu}>
+                <Link className={styles.marca} to="/" onClick={cerrarMenu}>
                     <IconPlanet stroke={1} aria-hidden="true" />
                     <span>Peruflix</span>
-                </a>
+                </Link>
 
                 <nav className={styles.navegacion} aria-label="Navegación principal">
                     {listaEnlaces}
