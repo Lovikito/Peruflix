@@ -1,5 +1,5 @@
 
-import { useState, useEffect } from "react";
+import { useEffect, useMemo, useState } from "react";
 import "./Series.css";
 
 import strangerThings from "../assets/stranger-things.jpg";
@@ -15,306 +15,333 @@ const seriesOriginales = [
         id: "original-1",
         titulo: "Stranger Things",
         categoria: "Ciencia ficción",
-        descripcion: "Un grupo de amigos descubre misterios sobrenaturales en su pequeño pueblo.",
+        descripcion:
+            "Un grupo de amigos descubre misterios sobrenaturales en un pequeño pueblo.",
         imagen: strangerThings,
-        temporadas: [
-            ["La desaparición", "La niña rara", "Luces navideñas"],
-            ["Madmax", "Truco o trato", "El azotamentes"]
-        ]
     },
     {
         id: "original-2",
         titulo: "Merlina",
         categoria: "Misterio",
-        descripcion: "Merlina Addams investiga sucesos extraños en la Academia Nunca Más.",
+        descripcion:
+            "Merlina Addams investiga sucesos extraños en la Academia Nunca Más.",
         imagen: merlina,
-        temporadas: [
-            ["Miércoles es una niña", "El jinete solitario", "Amiga o desgracia"]
-        ]
     },
     {
         id: "original-3",
         titulo: "El juego del calamar",
         categoria: "Suspenso",
-        descripcion: "Cientos de personas participan en juegos infantiles con consecuencias mortales.",
+        descripcion:
+            "Cientos de personas participan en juegos con consecuencias mortales.",
         imagen: squidGame,
-        temporadas: [
-            ["Luz roja, luz verde", "Infierno", "El hombre del paraguas"]
-        ]
     },
     {
         id: "original-4",
         titulo: "The Last of Us",
         categoria: "Drama",
-        descripcion: "En un mundo devastado por una infección, Joel debe proteger a Ellie.",
+        descripcion:
+            "Joel debe proteger a Ellie en un mundo devastado por una infección.",
         imagen: theLastOfUs,
-        temporadas: [
-            ["Cuando estés perdido en la oscuridad", "Infectados", "Mucho, mucho tiempo"]
-        ]
     },
     {
         id: "original-5",
         titulo: "Breaking Bad",
         categoria: "Crimen",
-        descripcion: "Un profesor de química comienza a fabricar drogas tras recibir una dura noticia.",
+        descripcion:
+            "Un profesor de química comienza a fabricar drogas para su familia.",
         imagen: breakingBad,
-        temporadas: [
-            ["Piloto", "El gato en la bolsa", "Y la bolsa en el río"]
-        ]
     },
     {
         id: "original-6",
         titulo: "One Piece",
         categoria: "Aventura",
-        descripcion: "Monkey D. Luffy emprende un viaje para encontrar el legendario tesoro One Piece.",
+        descripcion:
+            "Monkey D. Luffy emprende un viaje para encontrar el legendario tesoro.",
         imagen: onePiece,
-        temporadas: [
-            ["El amanecer del romance", "El hombre del sombrero de paja", "Cuéntales a todos"]
-        ]
-    }
+    },
 ];
 
-const categorias = [
-    "Todas",
-    "Ciencia ficción",
-    "Misterio",
-    "Suspenso",
-    "Drama",
-    "Crimen",
-    "Aventura"
+// SERIES QUE SE BUSCARÁN EN OMDb
+const titulosAPI = [
+    "Game of Thrones",
+    "The Walking Dead",
+    "The Boys",
+    "Dark",
+    "Vikings",
+    "Sherlock",
+    "Peaky Blinders",
+    "Lost",
 ];
 
-// CONVERTIR LOS GÉNEROS DE OMDb A ESPAÑOL
-function obtenerCategoria(generos) {
-    const texto = (generos || "").toLowerCase();
+// TRADUCIR LOS GÉNEROS DE OMDb
+function traducirCategoria(generos = "") {
+    const genero = generos.toLowerCase();
 
-    if (texto.includes("sci-fi")) return "Ciencia ficción";
-    if (texto.includes("mystery")) return "Misterio";
-    if (texto.includes("thriller")) return "Suspenso";
-    if (texto.includes("crime")) return "Crimen";
-    if (texto.includes("adventure")) return "Aventura";
-    if (texto.includes("drama")) return "Drama";
+    if (genero.includes("sci-fi")) return "Ciencia ficción";
+    if (genero.includes("mystery")) return "Misterio";
+    if (genero.includes("thriller")) return "Suspenso";
+    if (genero.includes("drama")) return "Drama";
+    if (genero.includes("crime")) return "Crimen";
+    if (genero.includes("adventure")) return "Aventura";
+    if (genero.includes("action")) return "Acción";
+    if (genero.includes("comedy")) return "Comedia";
+    if (genero.includes("fantasy")) return "Fantasía";
+    if (genero.includes("horror")) return "Terror";
+    if (genero.includes("romance")) return "Romance";
 
-    return null;
+    return "Series";
 }
 
-// COMPONENTE SERIES
-export default function Series() {
+export function Series() {
     const [seriesAPI, setSeriesAPI] = useState([]);
     const [busqueda, setBusqueda] = useState("");
     const [categoria, setCategoria] = useState("Todas");
     const [seleccionada, setSeleccionada] = useState(null);
-    const [temporada, setTemporada] = useState(0);
     const [cargando, setCargando] = useState(true);
     const [error, setError] = useState("");
 
-    const API_KEY = import.meta.env.VITE_OMDB_API_KEY;
+    // ESTADOS DE PAGINACIÓN
+    const [paginaActual, setPaginaActual] = useState(1);
+    const seriesPorPagina = 8;
 
-    // CONSULTAR SERIES EN OMDb
+    // CONEXIÓN CON LA API OMDb
     useEffect(() => {
-        let cancelado = false;
+        const API_KEY = import.meta.env.VITE_OMDB_API_KEY;
 
-        const consultarSeries = async () => {
-            setCargando(true);
-            setError("");
-
+        async function cargarSeries() {
             if (!API_KEY) {
-                setError("No se encontró la clave de OMDb. Revisa tu archivo .env.");
+                setError(
+                    "No se encontró la clave de OMDb en el archivo .env."
+                );
                 setCargando(false);
                 return;
             }
-
-            const termino = busqueda.trim();
-            if (termino.length < 3) {
-                setSeriesAPI([]);
-                setCargando(false);
-                return;
-            }
-
 
             try {
-                const parametros = new URLSearchParams({
-                    apikey: API_KEY,
-                    s: termino,
-                    type: "series",
-                    page: "1"
-                });
-
-                const respuesta = await fetch(
-                    `https://www.omdbapi.com/?${parametros}`
-                );
-
-                const datos = await respuesta.json();
-
-                if (datos.Response === "False") {
-                    throw new Error(datos.Error || "No se encontraron series.");
-                }
-
-                const detalles = await Promise.all(
-                    datos.Search.map(async (serie) => {
-                        const urlDetalle = new URLSearchParams({
+                const resultados = await Promise.all(
+                    titulosAPI.map(async (titulo) => {
+                        const parametros = new URLSearchParams({
                             apikey: API_KEY,
-                            i: serie.imdbID,
-                            plot: "full"
+                            s: titulo,
+                            type: "series",
                         });
 
-                        const respuestaDetalle = await fetch(
-                            `https://www.omdbapi.com/?${urlDetalle}`
+                        const respuesta = await fetch(
+                            `https://www.omdbapi.com/?${parametros}`
                         );
 
-                        const detalle = await respuestaDetalle.json();
-
-                        if (detalle.Response === "False") {
-                            return null;
+                        if (!respuesta.ok) {
+                            throw new Error("Error al consultar OMDb.");
                         }
 
-                        const categoriaSerie = obtenerCategoria(detalle.Genre);
-
-                        if (!categoriaSerie) {
-                            return null;
-                        }
-
-                        return {
-                            id: detalle.imdbID,
-                            titulo: detalle.Title || "Sin título",
-                            categoria: categoriaSerie,
-                            descripcion: detalle.Plot || "Sin descripción disponible.",
-                            imagen: detalle.Poster !== "N/A" ? detalle.Poster : "",
-                            imagenOriginal: detalle.Poster !== "N/A" ? detalle.Poster : "",
-                            temporadas: [],
-                            estado: detalle.Year || "No disponible",
-                            estreno: detalle.Released || "No disponible",
-                            idioma: detalle.Language || "No disponible",
-                            duracion: detalle.Runtime || "No disponible",
-                            generos: detalle.Genre || "",
-                            puntuacion: detalle.imdbRating || "No disponible",
-                            totalTemporadas: detalle.totalSeasons || "No disponible"
-                        };
+                        return respuesta.json();
                     })
                 );
 
-                if (!cancelado) {
-                    setSeriesAPI(detalles.filter(Boolean));
-                }
+                const encontradas = resultados.flatMap((dato) =>
+                    dato.Response === "True" ? dato.Search : []
+                );
 
-            } catch (errorAPI) {
-                console.error("Error OMDb:", errorAPI);
+                // ELIMINAR SERIES REPETIDAS
+                const unicas = [
+                    ...new Map(
+                        encontradas.map((serie) => [
+                            serie.imdbID,
+                            serie,
+                        ])
+                    ).values(),
+                ];
 
-                if (!cancelado) {
-                    setSeriesAPI([]);
-                    setError(errorAPI.message || "No se pudieron cargar las series.");
-                }
+                // OBTENER LOS DETALLES DE CADA SERIE
+                const detalles = await Promise.all(
+                    unicas.map(async (serie) => {
+                        const parametros = new URLSearchParams({
+                            apikey: API_KEY,
+                            i: serie.imdbID,
+                            plot: "short",
+                        });
+
+                        const respuesta = await fetch(
+                            `https://www.omdbapi.com/?${parametros}`
+                        );
+
+                        return respuesta.json();
+                    })
+                );
+
+                // ORGANIZAR LOS RESULTADOS
+                const preparadas = detalles
+                    .filter((serie) => serie.Response === "True")
+                    .map((serie) => ({
+                        id: serie.imdbID,
+                        titulo: serie.Title,
+                        categoria: traducirCategoria(serie.Genre),
+                        descripcion:
+                            serie.Plot || "Descripción no disponible.",
+                        imagen:
+                            serie.Poster !== "N/A" ? serie.Poster : "",
+                        anio: serie.Year,
+                        calificacion: serie.imdbRating,
+                    }));
+
+                setSeriesAPI(preparadas);
+            } catch (err) {
+                console.error("Error OMDb:", err);
+                setError("No se pudieron cargar las series de OMDb.");
             } finally {
-                if (!cancelado) {
-                    setCargando(false);
-                }
+                setCargando(false);
             }
-        };
+        }
 
-        const temporizador = setTimeout(consultarSeries, 500);
+        cargarSeries();
+    }, []);
 
-        return () => {
-            cancelado = true;
-            clearTimeout(temporizador);
-        };
-    }, [busqueda, API_KEY]);
+    // UNIR SERIES ORIGINALES Y SERIES DE LA API
+    const todasLasSeries = useMemo(
+        () => [...seriesOriginales, ...seriesAPI],
+        [seriesAPI]
+    );
 
-    // UNIR SERIES ORIGINALES Y SERIES DE OMDb SIN DUPLICADOS
-    const todasLasSeries = [
-        ...seriesOriginales,
-        ...seriesAPI.filter(
-            (serie) =>
-                !seriesOriginales.some(
-                    (original) =>
-                        original.titulo.toLowerCase() === serie.titulo.toLowerCase()
-                )
-        )
+    // CATEGORÍAS DISPONIBLES
+    const categorias = [
+        "Todas",
+        "Ciencia ficción",
+        "Misterio",
+        "Suspenso",
+        "Drama",
+        "Crimen",
+        "Aventura",
+        "Acción",
+        "Comedia",
+        "Fantasía",
+        "Terror",
+        "Romance",
     ];
 
-    // BUSCADOR Y FILTROS
-    const filtradas = todasLasSeries.filter((serie) => {
-        const texto = busqueda.toLowerCase();
-
-        const coincideTexto =
-            serie.titulo.toLowerCase().includes(texto) ||
-            serie.descripcion.toLowerCase().includes(texto);
+    // APLICAR BÚSQUEDA Y FILTROS
+    const seriesFiltradas = todasLasSeries.filter((serie) => {
+        const coincideBusqueda = serie.titulo
+            .toLowerCase()
+            .includes(busqueda.toLowerCase());
 
         const coincideCategoria =
-            categoria === "Todas" || serie.categoria === categoria;
+            categoria === "Todas" ||
+            serie.categoria === categoria;
 
-        return coincideTexto && coincideCategoria;
+        return coincideBusqueda && coincideCategoria;
     });
 
-    const seriesMostradas = filtradas.slice(0, 12);
+    // PAGINACIÓN
+    const totalPaginas = Math.ceil(
+        seriesFiltradas.length / seriesPorPagina
+    );
+
+    const indiceInicial = (paginaActual - 1) * seriesPorPagina;
+
+    const seriesPaginadas = seriesFiltradas.slice(
+        indiceInicial,
+        indiceInicial + seriesPorPagina
+    );
+
+    // CAMBIAR DE PÁGINA
+    function cambiarPagina(nuevaPagina) {
+        if (nuevaPagina >= 1 && nuevaPagina <= totalPaginas) {
+            setPaginaActual(nuevaPagina);
+        }
+    }
 
     return (
-        <main className="series-container" id="series">
+        <main className="series-container">
 
+            {/* PORTADA */}
             <section className="series-portada">
-                <p className="series-etiqueta">PERUFLIX ORIGINALS</p>
+                <span className="series-etiqueta">
+                    PERUFLIX ORIGINALS
+                </span>
 
                 <h1>Historias que te atrapan</h1>
 
                 <p>
-                    Explora grandes historias, descubre nuevos mundos
-                    y encuentra tu próxima serie favorita.
+                    Explora grandes historias y descubre tu próxima
+                    serie favorita.
                 </p>
             </section>
 
+            {/* CATÁLOGO */}
             <section className="series-catalogo">
 
                 <div className="series-encabezado">
                     <div>
-                        <p className="series-subtitulo">DESCUBRE Y DISFRUTA</p>
+                        <span className="series-subtitulo">
+                            DESCUBRE Y DISFRUTA
+                        </span>
+
                         <h2>Series populares</h2>
                     </div>
 
+                    {/* BUSCADOR */}
                     <input
                         type="search"
+                        className="series-busqueda"
                         placeholder="Buscar una serie..."
                         value={busqueda}
-                        onChange={(e) => setBusqueda(e.target.value)}
-                        aria-label="Buscar series"
+                        onChange={(e) => {
+                            setBusqueda(e.target.value);
+                            setPaginaActual(1);
+                        }}
                     />
                 </div>
 
+                {/* FILTROS POR CATEGORÍA */}
                 <div className="series-filtros">
-                    {categorias.map((item) => (
+                    {categorias.map((nombre) => (
                         <button
-                            key={item}
+                            key={nombre}
                             type="button"
-                            className={categoria === item ? "activo" : ""}
-                            onClick={() => setCategoria(item)}
+                            className={
+                                categoria === nombre ? "activo" : ""
+                            }
+                            onClick={() => {
+                                setCategoria(nombre);
+                                setPaginaActual(1);
+                            }}
                         >
-                            {item}
+                            {nombre}
                         </button>
                     ))}
                 </div>
 
-                {cargando && (
-                    <p className="sin-resultados">
-                        Cargando series de OMDb...
-                    </p>
-                )}
+                {/* MENSAJES */}
+                {cargando && <p>Cargando series...</p>}
 
                 {error && (
+                    <p className="series-error">{error}</p>
+                )}
+
+                {!cargando && seriesFiltradas.length === 0 && (
                     <p className="sin-resultados">
-                        {error} Se conservan tus series originales.
+                        No se encontraron series.
                     </p>
                 )}
 
+                {/* TARJETAS DE SERIES */}
                 <div className="series-grid">
-                    {seriesMostradas.map((serie) => (
-                        <article className="serie-card" key={serie.id}>
-
+                    {seriesPaginadas.map((serie) => (
+                        <article
+                            className="serie-card"
+                            key={serie.id}
+                        >
                             <div className="serie-poster">
-                                <img
-                                    src={
-                                        serie.imagen ||
-                                        "https://placehold.co/300x450/222/fff?text=Sin+imagen"
-                                    }
-                                    alt={`Póster de ${serie.titulo}`}
-                                />
+                                {serie.imagen ? (
+                                    <img
+                                        src={serie.imagen}
+                                        alt={serie.titulo}
+                                    />
+                                ) : (
+                                    <div className="serie-sin-imagen">
+                                        PERUFLIX
+                                    </div>
+                                )}
 
                                 <span className="serie-sello">
                                     PERUFLIX
@@ -333,49 +360,74 @@ export default function Series() {
                                 <button
                                     type="button"
                                     className="serie-boton"
-                                    onClick={() => {
-                                        setSeleccionada(serie);
-                                        setTemporada(0);
-                                    }}
+                                    onClick={() =>
+                                        setSeleccionada(serie)
+                                    }
                                 >
                                     Ver detalles
                                 </button>
                             </div>
-
                         </article>
                     ))}
                 </div>
 
-                {!cargando && seriesMostradas.length === 0 && (
-                    <p className="sin-resultados">
-                        No encontramos series con ese nombre o categoría.
-                    </p>
+                {/* CONTROLES DE PAGINACIÓN */}
+                {!cargando && totalPaginas > 1 && (
+                    <div className="series-paginacion">
+
+                        <button
+                            type="button"
+                            onClick={() =>
+                                cambiarPagina(paginaActual - 1)
+                            }
+                            disabled={paginaActual === 1}
+                        >
+                            Anterior
+                        </button>
+
+                        <span>
+                            Página {paginaActual} de {totalPaginas}
+                        </span>
+
+                        <button
+                            type="button"
+                            onClick={() =>
+                                cambiarPagina(paginaActual + 1)
+                            }
+                            disabled={
+                                paginaActual === totalPaginas
+                            }
+                        >
+                            Siguiente
+                        </button>
+
+                    </div>
                 )}
 
             </section>
 
+            {/* VENTANA DE DETALLES */}
             {seleccionada && (
-                <section className="serie-detalle">
+                <div className="serie-detalle">
 
                     <button
                         type="button"
                         className="cerrar-detalle"
                         onClick={() => setSeleccionada(null)}
+                        aria-label="Cerrar detalles"
                     >
-                        ✕ Cerrar
+                        ×
                     </button>
 
                     <div className="detalle-contenido">
 
-                        <img
-                            className="detalle-poster"
-                            src={
-                                seleccionada.imagenOriginal ||
-                                seleccionada.imagen ||
-                                "https://placehold.co/300x450/222/fff?text=Sin+imagen"
-                            }
-                            alt={`Póster de ${seleccionada.titulo}`}
-                        />
+                        {seleccionada.imagen && (
+                            <img
+                                className="detalle-poster"
+                                src={seleccionada.imagen}
+                                alt={seleccionada.titulo}
+                            />
+                        )}
 
                         <div className="detalle-informacion">
 
@@ -387,85 +439,22 @@ export default function Series() {
 
                             <p>{seleccionada.descripcion}</p>
 
-                            {seleccionada.temporadas.length > 0 ? (
-                                <>
-                                    <h3>Temporadas</h3>
-
-                                    <div className="temporadas">
-                                        {seleccionada.temporadas.map((_, index) => (
-                                            <button
-                                                type="button"
-                                                key={index}
-                                                className={
-                                                    temporada === index ? "activo" : ""
-                                                }
-                                                onClick={() => setTemporada(index)}
-                                            >
-                                                Temporada {index + 1}
-                                            </button>
-                                        ))}
-                                    </div>
-
-                                    <h3>Episodios</h3>
-
-                                    {seleccionada.temporadas[temporada].map(
-                                        (episodio, index) => (
-                                            <div className="episodio" key={index}>
-                                                <span>
-                                                    {index + 1}. {episodio}
-                                                </span>
-
-                                                <span className="episodio-numero">
-                                                    Episodio {index + 1}
-                                                </span>
-                                            </div>
-                                        )
-                                    )}
-                                </>
-                            ) : (
-                                <>
-                                    <h3>Información de la serie</h3>
-
-                                    <p>
-                                        <strong>Año:</strong>{" "}
-                                        {seleccionada.estado}
-                                    </p>
-
-                                    <p>
-                                        <strong>Estreno:</strong>{" "}
-                                        {seleccionada.estreno}
-                                    </p>
-
-                                    <p>
-                                        <strong>Idioma:</strong>{" "}
-                                        {seleccionada.idioma}
-                                    </p>
-
-                                    <p>
-                                        <strong>Duración:</strong>{" "}
-                                        {seleccionada.duracion}
-                                    </p>
-
-                                    <p>
-                                        <strong>Temporadas:</strong>{" "}
-                                        {seleccionada.totalTemporadas}
-                                    </p>
-
-                                    <p>
-                                        <strong>Calificación IMDb:</strong>{" "}
-                                        {seleccionada.puntuacion}
-                                    </p>
-
-                                    <p>
-                                        <strong>Géneros:</strong>{" "}
-                                        {seleccionada.generos}
-                                    </p>
-                                </>
+                            {seleccionada.anio && (
+                                <p>
+                                    Año: {seleccionada.anio}
+                                </p>
                             )}
 
+                            {seleccionada.calificacion &&
+                                seleccionada.calificacion !== "N/A" && (
+                                    <p>
+                                        Calificación:{" "}
+                                        {seleccionada.calificacion}/10
+                                    </p>
+                                )}
                         </div>
                     </div>
-                </section>
+                </div>
             )}
 
         </main>

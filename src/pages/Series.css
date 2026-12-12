@@ -331,3 +331,52 @@
     grid-template-columns: 1fr;
     }
 }
+
+
+/* PAGINACIÓN DE SERIES */
+
+.series-paginacion {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    margin: 28px 0 35px;
+}
+
+.series-paginacion button {
+    padding: 10px 18px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--accent);
+    color: var(--bg);
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.25s;
+}
+
+.series-paginacion button:hover:not(:disabled) {
+    background: var(--accent-dark);
+    transform: translateY(-2px);
+}
+
+.series-paginacion button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.series-paginacion span {
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+@media (max-width: 380px) {
+    .series-paginacion {
+        gap: 7px;
+    }
+
+    .series-paginacion button {
+        padding: 9px 12px;
+        font-size: 12px;
+    }
+}
