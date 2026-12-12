@@ -220,25 +220,31 @@ export function Series() {
 
     // APLICAR BÚSQUEDA Y FILTROS
     const seriesFiltradas = todasLasSeries.filter((serie) => {
-        const coincideBusqueda = serie.titulo
-            .toLowerCase()
-            .includes(busqueda.toLowerCase());
+    const coincideBusqueda = serie.titulo
+        .toLowerCase()
+        .includes(busqueda.toLowerCase());
 
-        const coincideCategoria =
-            categoria === "Todas" ||
-            serie.categoria === categoria;
+    const coincideCategoria =
+        categoria === "Todas" ||
+        serie.categoria === categoria;
 
-        return coincideBusqueda && coincideCategoria;
+    return coincideBusqueda && coincideCategoria;
     });
+
+    // FILTRAR SERIES QUE TIENEN IMAGEN
+    const seriesConImagen = seriesFiltradas.filter((serie) => {
+    return serie.imagen && serie.imagen !== "N/A";
+    });
+
 
     // PAGINACIÓN
     const totalPaginas = Math.ceil(
-        seriesFiltradas.length / seriesPorPagina
+        seriesConImagen.length / seriesPorPagina
     );
 
     const indiceInicial = (paginaActual - 1) * seriesPorPagina;
 
-    const seriesPaginadas = seriesFiltradas.slice(
+    const seriesPaginadas = seriesConImagen.slice(
         indiceInicial,
         indiceInicial + seriesPorPagina
     );
@@ -318,7 +324,7 @@ export function Series() {
                     <p className="series-error">{error}</p>
                 )}
 
-                {!cargando && seriesFiltradas.length === 0 && (
+                {!cargando && seriesConImagen.length === 0 && (
                     <p className="sin-resultados">
                         No se encontraron series.
                     </p>
