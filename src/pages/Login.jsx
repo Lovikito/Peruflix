@@ -55,7 +55,10 @@ export function Login() {
   id="correo"
   placeholder="Ingresa tu correo"
   value={correo}
-  onChange={(e) => setCorreo(e.target.value)}
+ onChange={(e) => {
+  setCorreo(e.target.value)
+  setErrores((prev) => ({ ...prev, correo: '' }))
+}}
 />
 {errores.correo && <small className="error">{errores.correo}</small>}
           </p>
@@ -68,7 +71,10 @@ export function Login() {
   id="clave"
   placeholder="Ingresa tu contraseña"
   value={clave}
-  onChange={(e) => setClave(e.target.value)}
+  onChange={(e) => {
+  setClave(e.target.value)
+  setErrores((prev) => ({ ...prev, clave: '' }))
+}}
 />
 {errores.clave && <small className="error">{errores.clave}</small>}
           </p>
