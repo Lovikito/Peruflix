@@ -1,8 +1,8 @@
-
 import { useState } from "react";
+import { buscarEnOmdb, obtenerDetalleOmdb } from "../services/omdbApi.js";
 import "./Peliculas.css";
 
-const peliculas = [
+const peliculasLocales = [
   {
     id: 1,
     titulo: "Interstellar",
@@ -67,27 +67,102 @@ const peliculas = [
 
 export default function Peliculas() {
   const [busqueda, setBusqueda] = useState("");
+  const [terminoBuscado, setTerminoBuscado] = useState("");
   const [categoria, setCategoria] = useState("Todas");
   const [seleccionada, setSeleccionada] = useState(null);
 
+  // Estados para la búsqueda en la API de OMDb
+  const [modoOmdb, setModoOmdb] = useState(false);
+  const [resultadosOmdb, setResultadosOmdb] = useState([]);
+  const [pagina, setPagina] = useState(1);
+  const [totalResultados, setTotalResultados] = useState(0);
+  const [cargando, setCargando] = useState(false);
+  const [cargandoDetalle, setCargandoDetalle] = useState(false);
+  const [error, setError] = useState("");
+
   const categorias = ["Todas", "Ciencia ficción", "Acción", "Terror", "Drama"];
+  const totalPaginas = Math.ceil(totalResultados / 10);
 
-  const peliculasFiltradas = peliculas.filter((pelicula) => {
-    const coincideTitulo = pelicula.titulo
-      .toLowerCase()
-      .includes(busqueda.toLowerCase());
-
+  const peliculasFiltradas = peliculasLocales.filter((pelicula) => {
     const coincideCategoria =
       categoria === "Todas" || pelicula.categoria === categoria;
-
-    return coincideTitulo && coincideCategoria;
+    return coincideCategoria;
   });
+
+  async function consultarOmdb(texto, numeroPagina = 1) {
+    setCargando(true);
+    setError("");
+    setModoOmdb(true);
+
+    const respuesta = await buscarEnOmdb(texto, "movie", numeroPagina);
+
+    if (respuesta.error) {
+      setResultadosOmdb([]);
+      setTotalResultados(0);
+      setError(respuesta.error);
+    } else {
+      const lista = respuesta.resultados.map((item) => ({
+        ...item,
+        categoria: "Película (OMDb)",
+        esOmdb: true
+      }));
+      setResultadosOmdb(lista);
+      setTotalResultados(respuesta.totalResultados);
+      setPagina(numeroPagina);
+      setTerminoBuscado(texto);
+    }
+
+    setCargando(false);
+  }
+
+  function manejarBusqueda(e) {
+    e.preventDefault();
+    if (!busqueda.trim()) {
+      volverAlCatalogo();
+      return;
+    }
+    consultarOmdb(busqueda.trim(), 1);
+  }
+
+  function volverAlCatalogo() {
+    setBusqueda("");
+    setTerminoBuscado("");
+    setModoOmdb(false);
+    setResultadosOmdb([]);
+    setTotalResultados(0);
+    setPagina(1);
+    setError("");
+  }
+
+  function quitarSinImagen(id) {
+    setResultadosOmdb((actuales) => actuales.filter((item) => item.id !== id));
+  }
+
+  async function abrirDetalle(pelicula) {
+    if (!pelicula.esOmdb) {
+      setSeleccionada(pelicula);
+      return;
+    }
+
+    setSeleccionada(pelicula);
+    setCargandoDetalle(true);
+
+    const respuesta = await obtenerDetalleOmdb(pelicula.id);
+
+    if (respuesta.detalle) {
+      setSeleccionada({ ...respuesta.detalle, esOmdb: true });
+    }
+
+    setCargandoDetalle(false);
+  }
+
+  const listaVisible = modoOmdb ? resultadosOmdb : peliculasFiltradas;
 
   return (
     <section className="peliculas-container" id="peliculas">
       <div className="peliculas-hero">
         <img
-          src={peliculas[0].imagen}
+          src={peliculasLocales[0].imagen}
           alt="Interstellar"
           className="peliculas-hero-imagen"
         />
@@ -99,10 +174,10 @@ export default function Peliculas() {
             límites del tiempo, el espacio y el amor.
           </p>
           <div className="peliculas-hero-botones">
-            <button onClick={() => setSeleccionada(peliculas[0])}>
+            <button onClick={() => setSeleccionada(peliculasLocales[0])}>
               ▶ Reproducir
             </button>
-            <button onClick={() => setSeleccionada(peliculas[0])}>
+            <button onClick={() => setSeleccionada(peliculasLocales[0])}>
               ℹ Más información
             </button>
           </div>
@@ -112,54 +187,130 @@ export default function Peliculas() {
       <div className="peliculas-catalogo">
         <div className="peliculas-encabezado">
           <div>
-            <span className="peliculas-etiqueta">EXPLORA EL CATÁLOGO</span>
-            <h2>Películas</h2>
+            <span className="peliculas-etiqueta">
+              {modoOmdb ? "RESULTADOS DE OMDB" : "EXPLORA EL CATÁLOGO"}
+            </span>
+            <h2>
+              {modoOmdb
+                ? `Búsqueda: "${terminoBuscado || busqueda}"`
+                : "Películas"}
+            </h2>
           </div>
 
-          <input
-            type="search"
-            placeholder="Buscar películas..."
-            value={busqueda}
-            onChange={(e) => setBusqueda(e.target.value)}
-          />
-        </div>
-
-        <div className="peliculas-filtros">
-          {categorias.map((item) => (
-            <button
-              key={item}
-              className={categoria === item ? "activo" : ""}
-              onClick={() => setCategoria(item)}
-            >
-              {item}
+          <form className="peliculas-buscador" onSubmit={manejarBusqueda}>
+            <input
+              type="search"
+              placeholder="Buscar películas en OMDb..."
+              value={busqueda}
+              onChange={(e) => setBusqueda(e.target.value)}
+              aria-label="Buscar películas en OMDb"
+            />
+            <button type="submit" disabled={cargando}>
+              {cargando ? "Buscando..." : "Buscar"}
             </button>
-          ))}
-        </div>
-
-        <div className="peliculas-grid">
-          {peliculasFiltradas.map((pelicula) => (
-            <article className="pelicula-card" key={pelicula.id}>
+            {modoOmdb && (
               <button
-                className="pelicula-imagen-boton"
-                onClick={() => setSeleccionada(pelicula)}
-                aria-label={`Ver información de ${pelicula.titulo}`}
+                type="button"
+                className="peliculas-btn-secundario"
+                onClick={volverAlCatalogo}
               >
-                <img src={pelicula.imagen} alt={pelicula.titulo} />
-                <span>▶</span>
+                Limpiar
               </button>
-
-              <div className="pelicula-info">
-                <h3>{pelicula.titulo}</h3>
-                <p>{pelicula.anio} · {pelicula.categoria}</p>
-              </div>
-            </article>
-          ))}
+            )}
+          </form>
         </div>
 
-        {peliculasFiltradas.length === 0 && (
+        {!modoOmdb && (
+          <div className="peliculas-filtros">
+            {categorias.map((item) => (
+              <button
+                key={item}
+                className={categoria === item ? "activo" : ""}
+                onClick={() => setCategoria(item)}
+              >
+                {item}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {modoOmdb && !cargando && !error && resultadosOmdb.length > 0 && (
+          <p className="peliculas-estado">
+            Mostrando {resultadosOmdb.length} películas con póster en esta página
+            {totalResultados > resultadosOmdb.length
+              ? ` (de ${totalResultados} en OMDb)`
+              : ""}.
+          </p>
+        )}
+
+        {cargando && (
+          <p className="peliculas-estado">Cargando películas desde OMDb...</p>
+        )}
+
+        {error && (
+          <p className="peliculas-error" role="alert">
+            {error}
+          </p>
+        )}
+
+        {!cargando && (
+          <div className="peliculas-grid">
+            {listaVisible.map((pelicula) => (
+              <article className="pelicula-card" key={pelicula.id}>
+                <button
+                  className="pelicula-imagen-boton"
+                  onClick={() => abrirDetalle(pelicula)}
+                  aria-label={`Ver información de ${pelicula.titulo}`}
+                >
+                  {pelicula.imagen ? (
+                    <img
+                      src={pelicula.imagen}
+                      alt={pelicula.titulo}
+                      onError={() => quitarSinImagen(pelicula.id)}
+                    />
+                  ) : (
+                    <div className="pelicula-sin-poster">Sin póster</div>
+                  )}
+                  <span>▶</span>
+                </button>
+
+                <div className="pelicula-info">
+                  <h3>{pelicula.titulo}</h3>
+                  <p>
+                    {pelicula.anio} · {pelicula.categoria}
+                  </p>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+
+        {!cargando && !error && listaVisible.length === 0 && (
           <p className="peliculas-vacio">
             No encontramos películas con esa búsqueda.
           </p>
+        )}
+
+        {modoOmdb && !cargando && totalPaginas > 1 && (
+          <div className="peliculas-paginacion">
+            <button
+              type="button"
+              disabled={pagina <= 1}
+              onClick={() => consultarOmdb(terminoBuscado, pagina - 1)}
+            >
+              ← Anterior
+            </button>
+            <span>
+              Página {pagina} de {totalPaginas}
+            </span>
+            <button
+              type="button"
+              disabled={pagina >= totalPaginas}
+              onClick={() => consultarOmdb(terminoBuscado, pagina + 1)}
+            >
+              Siguiente →
+            </button>
+          </div>
         )}
       </div>
 
@@ -183,15 +334,39 @@ export default function Peliculas() {
               ×
             </button>
 
-            <img src={seleccionada.imagen} alt={seleccionada.titulo} />
+            {seleccionada.imagen ? (
+              <img src={seleccionada.imagen} alt={seleccionada.titulo} />
+            ) : (
+              <div className="pelicula-sin-poster">Sin póster</div>
+            )}
 
             <div>
               <span className="peliculas-etiqueta">DETALLES</span>
               <h2 id="pelicula-modal-titulo">{seleccionada.titulo}</h2>
-              <p>
-                {seleccionada.anio} · {seleccionada.categoria} · {seleccionada.duracion}
-              </p>
-              <p>{seleccionada.descripcion}</p>
+
+              {cargandoDetalle ? (
+                <p>Cargando información completa desde OMDb...</p>
+              ) : (
+                <>
+                  <p>
+                    {seleccionada.anio} · {seleccionada.categoria}
+                    {seleccionada.duracion ? ` · ${seleccionada.duracion}` : ""}
+                  </p>
+                  {seleccionada.clasificacion && (
+                    <p className="pelicula-meta">
+                      Clasificación: {seleccionada.clasificacion} · IMDb:{" "}
+                      {seleccionada.calificacion}
+                    </p>
+                  )}
+                  {seleccionada.director && (
+                    <p className="pelicula-meta">
+                      Director: {seleccionada.director}
+                    </p>
+                  )}
+                  <p>{seleccionada.descripcion}</p>
+                </>
+              )}
+
               <button onClick={() => setSeleccionada(null)}>Cerrar</button>
             </div>
           </div>

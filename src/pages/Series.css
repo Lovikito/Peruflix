@@ -59,8 +59,15 @@
     font-size: 28px;
 }
 
+.series-buscador {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+}
+
 .series-encabezado input {
-    width: min(100%, 320px);
+    width: min(100%, 260px);
     padding: 13px 16px;
     border: 1px solid var(--border);
     border-radius: 8px;
@@ -72,6 +79,97 @@
 
 .series-encabezado input:focus {
     border-color: var(--accent);
+}
+
+.series-buscador button {
+    padding: 13px 18px;
+    border: none;
+    border-radius: 8px;
+    background: var(--accent);
+    color: var(--bg);
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.series-buscador button:hover:not(:disabled) {
+    background: var(--accent-dark);
+}
+
+.series-buscador button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.series-buscador .series-btn-secundario {
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+    color: var(--text);
+}
+
+.series-estado {
+    margin: 16px 0;
+    color: var(--muted);
+}
+
+.series-error {
+    margin: 16px 0;
+    padding: 14px 16px;
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    border-radius: 10px;
+    background: rgba(239, 68, 68, 0.12);
+    color: #ef4444;
+}
+
+.serie-sin-poster {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    min-height: 240px;
+    border-radius: 10px;
+    background: var(--panel-2);
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.series-paginacion {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 32px;
+}
+
+.series-paginacion button {
+    padding: 10px 16px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--panel-2);
+    color: var(--text);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.series-paginacion button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.detalle-omdb-datos {
+    display: grid;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+.detalle-omdb-datos p {
+    margin: 0;
+    color: var(--muted);
+}
+
+.detalle-omdb-datos strong {
+    color: var(--text);
 }
 
 .series-filtros {

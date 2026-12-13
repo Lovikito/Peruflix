@@ -97,6 +97,13 @@
   margin-top: 8px;
 }
 
+.peliculas-buscador {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
 .peliculas-encabezado input {
   background: #171b29;
   color: white;
@@ -105,6 +112,82 @@
   padding: 13px 16px;
   min-width: 240px;
   outline: none;
+}
+
+.peliculas-buscador button {
+  border: 0;
+  border-radius: 9px;
+  padding: 13px 18px;
+  background: #8b5cf6;
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.peliculas-buscador button:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+.peliculas-buscador .peliculas-btn-secundario {
+  background: #171b29;
+  border: 1px solid #34394b;
+  color: #d1d5db;
+}
+
+.peliculas-estado {
+  color: #9ca3af;
+  margin: 18px 0;
+}
+
+.peliculas-error {
+  color: #fca5a5;
+  background: rgba(239, 68, 68, .12);
+  border: 1px solid rgba(239, 68, 68, .35);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin: 20px 0;
+}
+
+.pelicula-sin-poster {
+  width: 100%;
+  height: 100%;
+  min-height: 220px;
+  display: grid;
+  place-items: center;
+  background: #171b29;
+  color: #9ca3af;
+  font-size: 14px;
+  border-radius: 10px;
+}
+
+.peliculas-paginacion {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  margin-top: 35px;
+  flex-wrap: wrap;
+}
+
+.peliculas-paginacion button {
+  border: 1px solid #34394b;
+  background: #171b29;
+  color: white;
+  border-radius: 8px;
+  padding: 10px 16px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.peliculas-paginacion button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+.peliculas-modal .pelicula-meta {
+  font-size: 14px;
+  color: #a78bfa;
 }
 
 .peliculas-filtros {
