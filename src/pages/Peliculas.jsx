@@ -159,13 +159,8 @@ export default function Peliculas() {
   const listaVisible = modoOmdb ? resultadosOmdb : peliculasFiltradas;
 
   return (
-    <section className="peliculas-container" id="peliculas">
+    <main className="peliculas-container" id="peliculas">
       <div className="peliculas-hero">
-        <img
-          src={peliculasLocales[0].imagen}
-          alt="Interstellar"
-          className="peliculas-hero-imagen"
-        />
         <div className="peliculas-hero-contenido">
           <span className="peliculas-etiqueta">PELÍCULA DESTACADA</span>
           <h1>Interstellar</h1>
@@ -178,7 +173,7 @@ export default function Peliculas() {
               ▶ Reproducir
             </button>
             <button onClick={() => setSeleccionada(peliculasLocales[0])}>
-              ℹ Más información
+              Más información
             </button>
           </div>
         </div>
@@ -372,6 +367,6 @@ export default function Peliculas() {
           </div>
         </div>
       )}
-    </section>
+    </main>
   );
 }
