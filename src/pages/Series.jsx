@@ -1,6 +1,16 @@
 import { useState } from "react";
+import { CalculadoraEdad } from "../components/CalculadoraEdad.jsx";
 import { ListaPorVer } from "../components/ListaPorVer.jsx";
-import { buscarEnOmdb, obtenerDetalleOmdb } from "../services/omdbApi.js";
+import {
+  buscarEnOmdb,
+  completarClasificacionesOmdb,
+  obtenerDetalleOmdb,
+} from "../services/omdbApi.js";
+import {
+  CLAVE_FECHA_NACIMIENTO,
+  calcularEdad,
+  puedeVerTitulo,
+} from "../utils/clasificacionEdad.js";
 import "./Series.css";
 
 import strangerThings from "../assets/stranger-things.jpg";
@@ -15,69 +25,75 @@ const seriesLocales = [
     id: 1,
     titulo: "Stranger Things",
     categoria: "Ciencia ficción",
+    clasificacion: "TV-14",
     descripcion:
       "Un grupo de amigos descubre misterios sobrenaturales en su pequeño pueblo.",
     imagen: strangerThings,
     temporadas: [
       ["La desaparición", "La niña rara", "Luces navideñas"],
-      ["Madmax", "Truco o trato", "El azotamentes"]
-    ]
+      ["Madmax", "Truco o trato", "El azotamentes"],
+    ],
   },
   {
     id: 2,
     titulo: "Merlina",
     categoria: "Misterio",
+    clasificacion: "TV-14",
     descripcion:
       "Merlina Addams investiga sucesos extraños en la Academia Nunca Más.",
     imagen: merlina,
     temporadas: [
-      ["Miércoles es una niña", "El jinete solitario", "Amiga o desgracia"]
-    ]
+      ["Miércoles es una niña", "El jinete solitario", "Amiga o desgracia"],
+    ],
   },
   {
     id: 3,
     titulo: "El juego del calamar",
     categoria: "Suspenso",
+    clasificacion: "TV-MA",
     descripcion:
       "Cientos de personas participan en juegos infantiles con consecuencias mortales.",
     imagen: squidGame,
     temporadas: [
-      ["Luz roja, luz verde", "Infierno", "El hombre del paraguas"]
-    ]
+      ["Luz roja, luz verde", "Infierno", "El hombre del paraguas"],
+    ],
   },
   {
     id: 4,
     titulo: "The Last of Us",
     categoria: "Drama",
+    clasificacion: "TV-MA",
     descripcion:
       "En un mundo devastado por una infección, Joel debe proteger a Ellie.",
     imagen: theLastOfUs,
     temporadas: [
-      ["Cuando estés perdido en la oscuridad", "Infectados", "Mucho, mucho tiempo"]
-    ]
+      ["Cuando estés perdido en la oscuridad", "Infectados", "Mucho, mucho tiempo"],
+    ],
   },
   {
     id: 5,
     titulo: "Breaking Bad",
     categoria: "Crimen",
+    clasificacion: "TV-MA",
     descripcion:
       "Un profesor de química comienza a fabricar drogas tras recibir una dura noticia.",
     imagen: breakingBad,
     temporadas: [
-      ["Piloto", "El gato en la bolsa", "Y la bolsa en el río"]
-    ]
+      ["Piloto", "El gato en la bolsa", "Y la bolsa en el río"],
+    ],
   },
   {
     id: 6,
     titulo: "One Piece",
     categoria: "Aventura",
+    clasificacion: "TV-14",
     descripcion:
       "Monkey D. Luffy emprende un viaje para encontrar el legendario tesoro One Piece.",
     imagen: onePiece,
     temporadas: [
-      ["El amanecer del romance", "El hombre del sombrero de paja", "Cuéntales a todos"]
-    ]
-  }
+      ["El amanecer del romance", "El hombre del sombrero de paja", "Cuéntales a todos"],
+    ],
+  },
 ];
 
 function Series() {
@@ -86,6 +102,12 @@ function Series() {
   const [categoria, setCategoria] = useState("Todas");
   const [seleccionada, setSeleccionada] = useState(null);
   const [temporada, setTemporada] = useState(0);
+
+  // Estado de la calculadora de edad (guardado en localStorage)
+  const [fechaNacimiento, setFechaNacimiento] = useState(
+    () => localStorage.getItem(CLAVE_FECHA_NACIMIENTO) || ""
+  );
+  const [cargandoFiltroEdad, setCargandoFiltroEdad] = useState(false);
 
   // Estados para la búsqueda en la API de OMDb
   const [modoOmdb, setModoOmdb] = useState(false);
@@ -103,14 +125,43 @@ function Series() {
     "Suspenso",
     "Drama",
     "Crimen",
-    "Aventura"
+    "Aventura",
   ];
 
   const totalPaginas = Math.ceil(totalResultados / 10);
+  const edadUsuario = calcularEdad(fechaNacimiento);
 
   const filtradas = seriesLocales.filter((serie) => {
     return categoria === "Todas" || serie.categoria === categoria;
   });
+
+  async function manejarCambioFecha(nuevaFecha) {
+    setFechaNacimiento(nuevaFecha);
+
+    if (nuevaFecha) {
+      localStorage.setItem(CLAVE_FECHA_NACIMIENTO, nuevaFecha);
+    } else {
+      localStorage.removeItem(CLAVE_FECHA_NACIMIENTO);
+    }
+
+    const nuevaEdad = calcularEdad(nuevaFecha);
+
+    if (seleccionada && !puedeVerTitulo(nuevaEdad, seleccionada.clasificacion)) {
+      setSeleccionada(null);
+    }
+
+    // Si hay una búsqueda activa de OMDb sin clasificaciones cargadas, las consultamos
+    const faltanClasificaciones = resultadosOmdb.some(
+      (item) => !item.clasificacion
+    );
+
+    if (modoOmdb && nuevaEdad !== null && faltanClasificaciones) {
+      setCargandoFiltroEdad(true);
+      const listaConEdad = await completarClasificacionesOmdb(resultadosOmdb);
+      setResultadosOmdb(listaConEdad);
+      setCargandoFiltroEdad(false);
+    }
+  }
 
   async function consultarOmdb(texto, numeroPagina = 1) {
     setCargando(true);
@@ -125,12 +176,18 @@ function Series() {
       setTotalResultados(0);
       setError(respuesta.error);
     } else {
-      const lista = respuesta.resultados.map((item) => ({
+      let lista = respuesta.resultados.map((item) => ({
         ...item,
         categoria: "Serie (OMDb)",
         descripcion: `Año de estreno: ${item.anio}. Haz clic en "Ver detalles" para cargar la sinopsis desde OMDb.`,
-        esOmdb: true
+        esOmdb: true,
       }));
+
+      // Si el usuario ingresó su fecha de nacimiento, obtenemos la clasificación de cada resultado
+      if (edadUsuario !== null) {
+        lista = await completarClasificacionesOmdb(lista);
+      }
+
       setResultadosOmdb(lista);
       setTotalResultados(respuesta.totalResultados);
       setPagina(numeroPagina);
@@ -167,7 +224,7 @@ function Series() {
   async function abrirDetalle(serie) {
     setTemporada(0);
 
-    if (!serie.esOmdb) {
+    if (!serie.esOmdb || serie.clasificacion) {
       setSeleccionada(serie);
       return;
     }
@@ -184,7 +241,11 @@ function Series() {
     setCargandoDetalle(false);
   }
 
-  const listaVisible = modoOmdb ? resultadosOmdb : filtradas;
+  const listaBase = modoOmdb ? resultadosOmdb : filtradas;
+  const listaVisible = listaBase.filter((serie) =>
+    puedeVerTitulo(edadUsuario, serie.clasificacion)
+  );
+  const ocultosPorEdad = listaBase.length - listaVisible.length;
 
   return (
     <main className="series-container" id="series">
@@ -233,6 +294,14 @@ function Series() {
           </form>
         </div>
 
+        <CalculadoraEdad
+          fechaNacimiento={fechaNacimiento}
+          edad={edadUsuario}
+          onCambiarFecha={manejarCambioFecha}
+          cargandoFiltro={cargandoFiltroEdad}
+          ocultos={ocultosPorEdad}
+        />
+
         {!modoOmdb && (
           <div className="series-filtros">
             {categorias.map((item) => (
@@ -248,12 +317,13 @@ function Series() {
           </div>
         )}
 
-        {modoOmdb && !cargando && !error && resultadosOmdb.length > 0 && (
+        {modoOmdb && !cargando && !error && listaVisible.length > 0 && (
           <p className="series-estado">
-            Mostrando {resultadosOmdb.length} series con póster en esta página
-            {totalResultados > resultadosOmdb.length
+            Mostrando {listaVisible.length} series con póster en esta página
+            {totalResultados > listaVisible.length
               ? ` (de ${totalResultados} en OMDb)`
-              : ""}.
+              : ""}
+            .
           </p>
         )}
 
@@ -267,7 +337,7 @@ function Series() {
           </p>
         )}
 
-        {!cargando && (
+        {!cargando && !cargandoFiltroEdad && (
           <div className="series-grid">
             {listaVisible.map((serie) => (
               <article className="serie-card" key={serie.id}>
@@ -287,7 +357,10 @@ function Series() {
                 </div>
 
                 <div className="serie-info">
-                  <span className="serie-categoria">{serie.categoria}</span>
+                  <span className="serie-categoria">
+                    {serie.categoria}
+                    {serie.clasificacion ? ` · ${serie.clasificacion}` : ""}
+                  </span>
 
                   <h3>{serie.titulo}</h3>
                   <p>{serie.descripcion}</p>
@@ -305,9 +378,11 @@ function Series() {
           </div>
         )}
 
-        {!cargando && !error && listaVisible.length === 0 && (
+        {!cargando && !cargandoFiltroEdad && !error && listaVisible.length === 0 && (
           <p className="sin-resultados">
-            No encontramos series con ese nombre o categoría.
+            {ocultosPorEdad > 0
+              ? "No hay series aptas para tu edad en esta lista."
+              : "No encontramos series con ese nombre o categoría."}
           </p>
         )}
 
@@ -356,7 +431,12 @@ function Series() {
             )}
 
             <div className="detalle-informacion">
-              <span className="serie-categoria">{seleccionada.categoria}</span>
+              <span className="serie-categoria">
+                {seleccionada.categoria}
+                {seleccionada.clasificacion
+                  ? ` · ${seleccionada.clasificacion}`
+                  : ""}
+              </span>
 
               <h2>{seleccionada.titulo}</h2>
 

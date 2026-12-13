@@ -158,3 +158,28 @@ export async function obtenerDetalleOmdb(imdbID) {
     };
   }
 }
+
+// Completa cada resultado de búsqueda con su clasificación por edad (Rated) desde OMDb
+export async function completarClasificacionesOmdb(resultados) {
+  const listaCompleta = await Promise.all(
+    resultados.map(async (item) => {
+      if (item.clasificacion) return item;
+
+      const respuesta = await obtenerDetalleOmdb(item.id);
+      if (respuesta.detalle) {
+        return {
+          ...item,
+          ...respuesta.detalle,
+          esOmdb: true,
+        };
+      }
+
+      return {
+        ...item,
+        clasificacion: "Sin clasificación",
+      };
+    })
+  );
+
+  return listaCompleta;
+}
