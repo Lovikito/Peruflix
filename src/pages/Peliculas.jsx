@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ListaPorVer } from "../components/ListaPorVer.jsx";
 import { buscarEnOmdb, obtenerDetalleOmdb } from "../services/omdbApi.js";
 import "./Peliculas.css";
 
@@ -308,6 +309,8 @@ export default function Peliculas() {
           </div>
         )}
       </div>
+
+      <ListaPorVer tipoInicial="Película" />
 
       {seleccionada && (
         <div

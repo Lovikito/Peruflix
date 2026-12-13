@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ListaPorVer } from "../components/ListaPorVer.jsx";
 import { buscarEnOmdb, obtenerDetalleOmdb } from "../services/omdbApi.js";
 import "./Series.css";
 
@@ -433,6 +434,8 @@ function Series() {
           </div>
         </section>
       )}
+
+      <ListaPorVer tipoInicial="Serie" />
     </main>
   );
 }
