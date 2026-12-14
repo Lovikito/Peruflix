@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { IconCoins } from "@tabler/icons-react";
 import "./Shop.css";
 
 import strangerThings from "../assets/stranger-things.jpg";
@@ -7,6 +8,12 @@ import squidGame from "../assets/squid-game.jpg";
 import theLastOfUs from "../assets/the-last-of-us.jpg";
 import breakingBad from "../assets/breaking-bad.jpg";
 import onePiece from "../assets/one-piece.jpg";
+
+const MONEDAS = {
+  PEN: { etiqueta: "S/ Soles", simbolo: "S/", tasa: 1 },
+  USD: { etiqueta: "$ Dólares", simbolo: "$", tasa: 0.27 },
+  EUR: { etiqueta: "€ Euros", simbolo: "€", tasa: 0.25 },
+};
 
 const productos = [
   {
@@ -73,9 +80,16 @@ const productos = [
 
 function Shop() {
   const [busqueda, setBusqueda] = useState("");
+  const [moneda, setMoneda] = useState("PEN");
   const [seleccionado, setSeleccionado] = useState(null);
 
   const textoBusqueda = busqueda.trim().toLowerCase();
+
+  function formatearPrecio(precioEnSoles) {
+    const { simbolo, tasa } = MONEDAS[moneda];
+    const convertido = precioEnSoles * tasa;
+    return `${simbolo} ${convertido.toFixed(2)}`;
+  }
 
   const productosFiltrados = productos.filter(
     (producto) =>
@@ -133,6 +147,31 @@ function Shop() {
 
         </div>
 
+        <div className="shop-conversor" aria-label="Conversor de moneda">
+          <div className="shop-conversor-titulo">
+            <IconCoins size={18} aria-hidden="true" />
+            <span>Moneda:</span>
+          </div>
+
+          <div className="shop-monedas">
+            {Object.entries(MONEDAS).map(([codigo, datos]) => (
+              <button
+                key={codigo}
+                type="button"
+                className={moneda === codigo ? "activo" : ""}
+                onClick={() => setMoneda(codigo)}
+              >
+                {datos.etiqueta}
+              </button>
+            ))}
+          </div>
+
+          <p className="shop-tasa">
+            Referencia: S/ 1.00 = $ {MONEDAS.USD.tasa.toFixed(2)} USD · €{" "}
+            {MONEDAS.EUR.tasa.toFixed(2)} EUR
+          </p>
+        </div>
+
         <div className="shop-grid">
 
           {productosFiltrados.map((producto) => (
@@ -159,11 +198,11 @@ function Shop() {
                 <div className="shop-precios">
 
                   <span>
-                    🎟️ Alquiler: S/ {producto.precioAlquiler.toFixed(2)}
+                    🎟️ Alquiler: {formatearPrecio(producto.precioAlquiler)}
                   </span>
 
                   <span>
-                    🛒 Compra: S/ {producto.precioCompra.toFixed(2)}
+                    🛒 Compra: {formatearPrecio(producto.precioCompra)}
                   </span>
 
                 </div>
@@ -174,7 +213,7 @@ function Shop() {
                     className="btn-alquilar"
                     onClick={() =>
                       alert(
-                        `Has seleccionado alquilar ${producto.titulo}`
+                        `Has seleccionado alquilar ${producto.titulo} por ${formatearPrecio(producto.precioAlquiler)}`
                       )
                     }
                   >
@@ -185,7 +224,7 @@ function Shop() {
                     className="btn-comprar"
                     onClick={() =>
                       alert(
-                        `Has seleccionado comprar ${producto.titulo}`
+                        `Has seleccionado comprar ${producto.titulo} por ${formatearPrecio(producto.precioCompra)}`
                       )
                     }
                   >
@@ -238,12 +277,12 @@ function Shop() {
 
             <p>
               <strong>Precio de alquiler:</strong>{" "}
-              S/ {seleccionado.precioAlquiler.toFixed(2)}
+              {formatearPrecio(seleccionado.precioAlquiler)}
             </p>
 
             <p>
               <strong>Precio de compra:</strong>{" "}
-              S/ {seleccionado.precioCompra.toFixed(2)}
+              {formatearPrecio(seleccionado.precioCompra)}
             </p>
 
           </div>
