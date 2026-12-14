@@ -80,9 +80,11 @@ const productos = [
 
 function Shop() {
   const [busqueda, setBusqueda] = useState("");
+  const [categoria, setCategoria] = useState("TODAS");
   const [moneda, setMoneda] = useState("PEN");
   const [seleccionado, setSeleccionado] = useState(null);
 
+  const categorias = ["TODAS", ...new Set(productos.map((p) => p.categoria))];
   const textoBusqueda = busqueda.trim().toLowerCase();
 
   function formatearPrecio(precioEnSoles) {
@@ -91,11 +93,16 @@ function Shop() {
     return `${simbolo} ${convertido.toFixed(2)}`;
   }
 
-  const productosFiltrados = productos.filter(
-    (producto) =>
+  const productosFiltrados = productos.filter((producto) => {
+    const coincideTexto =
       producto.titulo.toLowerCase().includes(textoBusqueda) ||
-      producto.descripcion.toLowerCase().includes(textoBusqueda)
-  );
+      producto.descripcion.toLowerCase().includes(textoBusqueda);
+
+    const coincideCategoria =
+      categoria === "TODAS" || producto.categoria === categoria;
+
+    return coincideTexto && coincideCategoria;
+  });
 
   return (
     <main className="shop-container" id="tienda">
@@ -172,6 +179,19 @@ function Shop() {
           </p>
         </div>
 
+        <div className="shop-filtros" aria-label="Filtrar por categoría">
+          {categorias.map((item) => (
+            <button
+              key={item}
+              type="button"
+              className={categoria === item ? "activo" : ""}
+              onClick={() => setCategoria(item)}
+            >
+              {item}
+            </button>
+          ))}
+        </div>
+
         <div className="shop-grid">
 
           {productosFiltrados.map((producto) => (
@@ -246,6 +266,12 @@ function Shop() {
           ))}
 
         </div>
+
+        {productosFiltrados.length === 0 && (
+          <p className="shop-vacio">
+            No encontramos productos con ese nombre o categoría.
+          </p>
+        )}
 
       </section>
 

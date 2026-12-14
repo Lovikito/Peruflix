@@ -167,6 +167,47 @@
 }
 
 /* =========================================
+   FILTROS POR CATEGORÍA
+========================================= */
+
+.shop-filtros {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 22px;
+}
+
+.shop-filtros button {
+    padding: 9px 16px;
+    border: 1px solid var(--border);
+    border-radius: 25px;
+    background: var(--panel-2);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.shop-filtros button:hover {
+    border-color: var(--accent);
+    color: var(--text);
+}
+
+.shop-filtros button.activo {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--bg);
+    font-weight: 700;
+}
+
+.shop-vacio {
+    padding: 35px;
+    color: var(--muted);
+    text-align: center;
+}
+
+/* =========================================
    GRID
 ========================================= */
 
