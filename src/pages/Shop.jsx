@@ -282,6 +282,7 @@ function Shop() {
 
             <button
               className="cerrar"
+              aria-label="Cerrar detalles"
               onClick={() => setSeleccionado(null)}
             >
               ✕
