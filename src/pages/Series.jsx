@@ -124,6 +124,7 @@ export function Series() {
                             apikey: API_KEY,
                             s: titulo,
                             type: "series",
+                            plot: "short",
                         });
 
                         const respuesta = await fetch(
